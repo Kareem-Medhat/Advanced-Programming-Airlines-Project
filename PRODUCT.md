@@ -25,7 +25,7 @@ Unlike a generic CRUD form app, SkyLine exposes its object-oriented architecture
 
 - Desktop JavaFX application (minimum 1024×680, default 1240×780) launched via `mvn javafx:run` or `com.airline.Launcher`, often shown on a classroom projector or screen-share during a timed 15-minute demo.
 - Pre-seeded via `SampleDataSeeder` with unsorted flights, a domestic-only passenger (no passport), and refundable/non-refundable bookings so every demo scenario works immediately on startup.
-- Accompanied by a 33-test JUnit 5 suite (`mvn test`), headless smoke test (`--smoke-test`), UML diagrams (`docs/UML_Class_Diagram.*`), and presentation script (`docs/Presentation_Guide_and_Demo_Script.md`).
+- Accompanied by a 33-test JUnit 5 suite (`mvn test`), headless smoke test (`--smoke-test`), UML diagrams (`docs/UML_Class_Diagram.*`), a 14-slide presentation deck (`docs/SkyLine_Presentation.pdf` & `.pptx`) with live UI screenshots (`docs/screenshots/*.png`), presentation script (`docs/Presentation_Guide_and_Demo_Script.md`), design system (`DESIGN.md`, `.impeccable/*`), and optional Nix dev shell (`flake.nix`).
 
 ## Capabilities and Constraints
 
@@ -43,9 +43,11 @@ Unlike a generic CRUD form app, SkyLine exposes its object-oriented architecture
 ## Evidence on Hand
 
 - Seeded dataset in `src/main/java/com/airline/service/SampleDataSeeder.java`.
-- Presentation script and rubric checklist in `README.md` and `docs/Presentation_Guide_and_Demo_Script.md`.
+- Presentation script, 14-slide deck (`docs/SkyLine_Presentation.pdf` & `.pptx`), live screenshots (`docs/screenshots/*.png`), and rubric checklist in `README.md` and `docs/Presentation_Guide_and_Demo_Script.md`.
+- Design system tokens and UI critique in `DESIGN.md` and `.impeccable/`.
 - UML documentation in `docs/UML_Class_Diagram.png`, `.puml`, and `.md`.
-- Automated verification: 33 JUnit 5 tests in `src/test/java/com/airline/` and `--smoke-test` flag in `AirlineApp.java`.
+- Automated verification: 33 JUnit 5 tests in `src/test/java/com/airline/` (0 unchecked warnings) and `--smoke-test` flag in `AirlineApp.java`.
+- Optional reproducible environment via `flake.nix` / `.envrc`.
 - No external APIs, authentication, or real payment gateways (do not fabricate network/live-flight claims).
 
 ## Product Principles

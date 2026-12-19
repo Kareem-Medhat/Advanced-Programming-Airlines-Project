@@ -4,7 +4,8 @@
 **Course:** CSE 331 / CSE 339 — Advanced Computer Programming (Fall 2026)  
 **Target Score:** 10/10 Core + 2/2 Bonus (JUnit 5 + Perfect Presentation) = **12/10**
 
-> Replace the `[Team Member N]` placeholders below once your group roster is finalized.
+> Replace the `[Team Member N]` placeholders below once your group roster is finalized.  
+> **Companion Slide Deck (14 slides, 16:9):** [`docs/SkyLine_Presentation.pdf`](SkyLine_Presentation.pdf) (LMS-ready) & [`docs/SkyLine_Presentation.pptx`](SkyLine_Presentation.pptx) (editable, with speaker notes) — slides map directly to Sections 1–7 (`Slides 2–4` §1, `Slides 5–7` §2, `Slide 8` §3, `Slide 9` §4, `Slides 10–11` §5, `Slide 12` §6, `Slide 13` Bonus JUnit, `Slide 14` §7).
 
 ---
 
@@ -72,14 +73,14 @@ Run via `mvn javafx:run` (or `Launcher.main` in IDE):
    - Click a `DomesticFlight`, an `InternationalFlight`, and a `CharterFlight` to show the **Polymorphism & Interface Inspector** updating runtime class, tax calculation, baggage allowance, and `Refundable` status.
    - Click **Sort Flights by Price (Arrays.sort)** → flights snap into ascending total-fare order (`MS-042` cheapest → `LH-581` most expensive).
 3. **Interactive Seat Map & Exceptions (55 sec)**:
-   - Open **Book Seat**. Select flight **`MS-060`** and click an available seat (`2B`) → show the live `Priceable` breakdown (flight fare + seat surcharge − loyalty discount) → click **Confirm Booking**.
-   - Click the red booked seat **`2A`** (or click **Test SeatAlreadyBookedException**) → caught error dialog displays `SeatAlreadyBookedException` without crashing!
+   - Open **Book Seat**. Select flight **`MS-060`** and click an available seat (`2B` → `2B ✓`) → show the live `Priceable` breakdown (flight fare + seat surcharge − loyalty discount) → click **Confirm Booking (Seat 2B)**.
+   - Click the red booked seat **`2A ×`** (or click **Test SeatAlreadyBookedException**) → caught error dialog displays `SeatAlreadyBookedException` without crashing!
    - Switch Flight to **`EK-924`** (International) and Passenger to **`Omar Tarek`** (no passport) → click an available seat → **Confirm Booking** → caught warning dialog displays `InvalidBookingException: Passport number is required for international flights (EK-924).`.
 4. **Bookings & Polymorphic Refunds (45 sec)**:
    - Open **Bookings & Refunds**.
    - Select the **Charter** booking (`NC-401`, Nadia Mansour) → click **Process Refund (Refundable)** → caught `NonRefundableException` alert!
    - Select the **Domestic** booking (`MS-060`, Salma Hassan) → click **Process Refund (Refundable)** → succeeds, shows exact 85% refund amount, changes status to `Refunded`, releases seat, and updates Dashboard KPIs.
-5. **Bonus Verification Mention (15 sec)**: Briefly mention the **JUnit 5 tests** across 5 test classes (`@BeforeEach`, `@DisplayName`, `@RepeatedTest`, `assertAll`, `assertThrows`, `@TempDir`).
+5. **Export & Bonus Verification Mention (15 sec)**: Click **Export CSV Reports** (header or Bookings view, `IOException`-safe) and briefly mention the **33 passing JUnit 5 tests** across 5 test classes (`@BeforeEach`, `@DisplayName`, `@RepeatedTest`, `assertAll`, `assertThrows`, `@TempDir`).
 
 ### 7. Q&A + Individual Roles (2 minutes)
 Each team member states what they implemented in 1 sentence and answers at least one question.
