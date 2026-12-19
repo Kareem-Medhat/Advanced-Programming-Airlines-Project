@@ -1,0 +1,290 @@
+@startuml
+title SkyLine Airline Reservation System — UML Class Diagram (Chapter 13 Notation)
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam dpi 150
+skinparam packageStyle rectangle
+skinparam backgroundColor #FFFFFF
+skinparam nodesep 30
+skinparam ranksep 40
+skinparam class {
+    BackgroundColor #F8FAFC
+    BorderColor #0F2942
+    HeaderBackgroundColor #E3F2FD
+    ArrowColor #102A43
+}
+skinparam interface {
+    BackgroundColor #FFF8E1
+    BorderColor #F57C00
+}
+skinparam abstract {
+    BackgroundColor #E8EAF6
+    BorderColor #283593
+}
+
+package "com.airline.service" {
+    class ReservationSystem {
+        -airlines: List<Airline>
+        -flights: List<Flight>
+        -passengers: List<Passenger>
+        -bookings: List<Booking>
+        +addAirline(a: Airline): void
+        +addFlight(f: Flight): void
+        +findFlightByNumber(num: String): Flight
+        +registerPassenger(p: Passenger): void
+        +findPassengerById(id: String): Passenger
+        +getSortedFlights(): Flight[]
+        +getSortedFlights(c: Comparator<Flight>): Flight[]
+        +searchFlights(orig, dest, code, type): List<Flight>
+        +createBooking(pId, fNum, seat): Booking
+        +cancelBooking(bookingId: String): void
+        +processRefund(item: Refundable): double
+        +calculateTotalRevenue(): double
+        +calculateTotalPrice(items: Priceable[]): double
+    }
+
+    class SortUtils <<utility>> {
+        -SortUtils()
+        {static} +genericSort(array: T[]): void
+        {static} +genericSort(array: T[], c: Comparator): void
+    }
+
+    class DataPersistence <<utility>> {
+        -DataPersistence()
+        {static} +exportBookingsCsv(list, path: Path): void
+        {static} +exportFlightsCsv(list, path: Path): void
+    }
+}
+
+package "com.airline.model" {
+    interface Priceable <<interface>> {
+        {abstract} +calculatePrice(): double
+        {abstract} +getPriceBreakdown(): String
+    }
+
+    interface Refundable <<interface>> {
+        {abstract} +isRefundEligible(): boolean
+        {abstract} +calculateRefundAmount(): double
+        {abstract} +getRefundPolicy(): String
+    }
+
+    interface "Comparable<Flight>" as ComparableFlight <<interface>> {
+        {abstract} +compareTo(o: Flight): int
+    }
+
+    abstract class Flight {
+        {static} -totalFlightsCreated: int = 0
+        -flightNumber: String
+        -airline: Airline
+        -origin: String
+        -destination: String
+        -departureTime: LocalDateTime
+        -durationMinutes: int
+        -basePrice: double
+        -seats: List<Seat>
+        -status: FlightStatus
+        #Flight()
+        #Flight(num, airline, orig, dest, dep, dur, price, ...)
+        {static} +getTotalFlightsCreated(): int
+        {abstract} +getFlightType(): String
+        {abstract} +calculateTaxesAndFees(): double
+        {abstract} +getBaggageAllowanceKg(): int
+        {abstract} +getSpecialRequirements(): String
+        +calculatePrice(): double
+        +getPriceBreakdown(): String
+        +getArrivalTime(): LocalDateTime
+        +getAvailableSeatCount(): int
+        +getOccupancyRate(): double
+        +findSeat(seatNum: String): Seat
+        +compareTo(other: Flight): int
+    }
+
+    class DomesticFlight {
+        {static} +DOMESTIC_TAX_RATE: double = 0.08
+        {static} +AIRPORT_FACILITY_FEE: double = 15.0
+        {static} +REFUND_RATE: double = 0.85
+        {static} +MIN_REFUND_HOURS: int = 24
+        -domesticTerminal: String
+        +DomesticFlight()
+        +DomesticFlight(..., terminal: String)
+        +getFlightType(): String
+        +calculateTaxesAndFees(): double
+        +getBaggageAllowanceKg(): int
+        +getSpecialRequirements(): String
+        +isRefundEligible(): boolean
+        +calculateRefundAmount(): double
+        +getRefundPolicy(): String
+    }
+
+    class InternationalFlight {
+        {static} +INTERNATIONAL_TAX_RATE: double = 0.15
+        {static} +DEFAULT_CUSTOMS_FEE: double = 65.0
+        {static} +REFUND_RATE: double = 0.75
+        {static} +MIN_REFUND_HOURS: int = 48
+        -visaRequired: boolean
+        -mealServiceIncluded: boolean
+        -customsFee: double
+        +InternationalFlight()
+        +InternationalFlight(..., visa, meal, fee)
+        +getFlightType(): String
+        +calculateTaxesAndFees(): double
+        +getBaggageAllowanceKg(): int
+        +getSpecialRequirements(): String
+        +isRefundEligible(): boolean
+        +calculateRefundAmount(): double
+        +getRefundPolicy(): String
+    }
+
+    class CharterFlight {
+        {static} +DEFAULT_CHARTER_FEE: double = 95.0
+        -charterOperator: String
+        -charterFlatFee: double
+        -privateLoungeIncluded: boolean
+        +CharterFlight()
+        +CharterFlight(..., op, fee, lounge)
+        +getFlightType(): String
+        +calculateTaxesAndFees(): double
+        +getBaggageAllowanceKg(): int
+        +getSpecialRequirements(): String
+    }
+
+    class Airline {
+        -airlineCode: String
+        -name: String
+        -country: String
+        -flights: List<Flight>
+        +Airline()
+        +Airline(code, name, country)
+        +addFlight(f: Flight): void
+        +removeFlight(num: String): boolean
+        +findFlightByNumber(num: String): Flight
+        +getFlights(): List<Flight>
+        +getFlightCount(): int
+    }
+
+    class Seat {
+        {static} +WINDOW_SEAT_FEE: double = 15.0
+        -seatNumber: String
+        -seatClass: SeatClass
+        -windowSeat: boolean
+        -booked: boolean
+        +Seat()
+        +Seat(num, seatClass, window)
+        +reserve(flightNum: String): void
+        +release(): void
+        +calculatePrice(): double
+        +getPriceBreakdown(): String
+    }
+
+    class Passenger {
+        {static} -nextPassengerSeq: int = 1001
+        -passengerId: String
+        -fullName: String
+        -passportNumber: String
+        -email: String
+        -phone: String
+        -loyaltyTier: LoyaltyTier
+        -bookings: List<Booking>
+        +Passenger()
+        +Passenger(name, passport, email, phone, tier)
+        {static} +generateNextId(): String
+        +getDiscountRate(): double
+        +hasPassport(): boolean
+        +addBooking(b: Booking): void
+    }
+
+    class Booking {
+        {static} -nextBookingSeq: int = 1001
+        -bookingId: String
+        -passenger: Passenger
+        -flight: Flight
+        -seat: Seat
+        -bookingTime: LocalDateTime
+        -status: BookingStatus
+        +Booking()
+        +Booking(p: Passenger, f: Flight, s: Seat)
+        {static} +generateNextId(): String
+        +cancel(): void
+        +markRefunded(): void
+        +calculatePrice(): double
+        +getPriceBreakdown(): String
+        +isRefundEligible(): boolean
+        +calculateRefundAmount(): double
+        +getRefundPolicy(): String
+    }
+}
+
+package "com.airline.model.enums" {
+    enum FlightStatus {
+        SCHEDULED
+        BOARDING
+        DEPARTED
+        CANCELLED
+    }
+    enum SeatClass {
+        ECONOMY
+        BUSINESS
+        FIRST
+    }
+    enum BookingStatus {
+        CONFIRMED
+        CANCELLED
+        REFUNDED
+    }
+    enum LoyaltyTier {
+        STANDARD
+        SILVER
+        GOLD
+        PLATINUM
+    }
+}
+
+package "com.airline.exception" {
+    class Exception
+    class AirlineException extends Exception
+    class SeatAlreadyBookedException extends AirlineException
+    class FlightFullException extends AirlineException
+    class BookingNotFoundException extends AirlineException
+    class FlightNotFoundException extends AirlineException
+    class InvalidBookingException extends AirlineException
+    class NonRefundableException extends AirlineException
+}
+
+' Realization (dashed line + hollow triangle)
+Flight ..|> ComparableFlight
+Flight ..|> Priceable
+DomesticFlight ..|> Refundable
+InternationalFlight ..|> Refundable
+Seat ..|> Priceable
+Booking ..|> Priceable
+Booking ..|> Refundable
+
+' Generalization / Inheritance (solid line + hollow triangle)
+DomesticFlight --|> Flight
+InternationalFlight --|> Flight
+CharterFlight --|> Flight
+
+' Composition (filled diamond)
+Flight "1" *-- "1..*" Seat : owns
+
+' Aggregation (hollow diamond)
+Airline "1" o-- "0..*" Flight : operates
+ReservationSystem "1" o-- "0..*" Airline
+ReservationSystem "1" o-- "0..*" Flight
+ReservationSystem "1" o-- "0..*" Passenger
+ReservationSystem "1" o-- "0..*" Booking
+
+' Association
+Passenger "1" -- "0..*" Booking : holds
+Booking "0..*" --> "1" Flight
+Booking "0..*" --> "1" Seat
+
+' Layout hints & Dependencies
+ReservationSystem ..> SortUtils : uses
+ReservationSystem ..> DataPersistence
+ReservationSystem ..> AirlineException : throws
+"com.airline.model" -[hidden]-> "com.airline.model.enums"
+"com.airline.model.enums" -[hidden]-> "com.airline.exception"
+
+@enduml
