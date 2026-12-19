@@ -19,7 +19,7 @@ A JavaFX Airline Reservation System built with strict adherence to **Chapter 13 
 | **GUI (JavaFX MVC)** | 2 marks | Pure JavaFX + CSS (`styles.css`), 5 views (`DashboardView`, `FlightsView`, `BookingView`, `ManageBookingsView`, `PassengersAirlinesView`), property binding, interactive cabin seat map |
 | **Working Demo** | 1 mark | Pre-seeded realistic dataset (`SampleDataSeeder`) with unsorted flights, domestic-only passenger (no passport), and refundable/non-refundable bookings |
 | **Bonus: Unit Testing (JUnit 5)** | +1 mark | 33 tests across 5 test classes in `src/test/java/com/airline/` (`@BeforeEach`, `@DisplayName`, `@RepeatedTest`, `assertAll`, `assertThrows`, `@TempDir`) |
-| **Bonus: Presentation Pack** | +1 mark | Timed 15-minute script & Q&A cheat sheet in [`docs/Presentation_Guide_and_Demo_Script.md`](docs/Presentation_Guide_and_Demo_Script.md) |
+| **Bonus: Presentation Pack** | +1 mark | 14-slide deck: [`docs/SkyLine_Presentation.pdf`](docs/SkyLine_Presentation.pdf) (LMS-ready) & [`.pptx`](docs/SkyLine_Presentation.pptx), plus speaker script in [`docs/Presentation_Guide_and_Demo_Script.md`](docs/Presentation_Guide_and_Demo_Script.md) |
 
 ---
 
