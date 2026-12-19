@@ -1,0 +1,293 @@
+/* SkyLine Airline Reservation System — Clean Aviation Theme */
+
+.app-root {
+    -fx-background-color: #F4F7FA;
+    -fx-font-family: "System", "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+}
+
+/* Header */
+.header-bar {
+    -fx-background-color: linear-gradient(to right, #0F2942, #164066);
+    -fx-border-color: transparent transparent #0B1F33 transparent;
+    -fx-border-width: 0 0 2 0;
+}
+
+.header-title {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.header-subtitle {
+    -fx-text-fill: #B8D4EE;
+    -fx-font-size: 12px;
+}
+
+.header-action-btn {
+    -fx-background-color: #1E88E5;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.header-action-btn:hover {
+    -fx-background-color: #1565C0;
+}
+
+/* Sidebar Navigation */
+.sidebar {
+    -fx-background-color: #102A43;
+    -fx-border-color: transparent #0B1F33 transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.sidebar-section-label {
+    -fx-text-fill: #829AB1;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10 6 10;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #D9E2EC;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+    -fx-padding: 10 14 10 14;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-background-color: #1C3D5A;
+    -fx-text-fill: #FFFFFF;
+}
+
+.nav-button-active {
+    -fx-background-color: #1E88E5;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+.sidebar-footer-label {
+    -fx-text-fill: #627D98;
+    -fx-font-size: 11px;
+    -fx-padding: 6 10 2 10;
+}
+
+/* Views & Cards */
+.view-container {
+    -fx-background-color: #F4F7FA;
+}
+
+.view-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F2942;
+}
+
+.view-subtitle {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #486581;
+}
+
+.card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-border-color: #DCE3EB;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 14;
+}
+
+.toolbar-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-border-color: #DCE3EB;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 14 10 14;
+}
+
+.card-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #102A43;
+}
+
+/* KPI Cards */
+.kpi-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 14 16 14 16;
+}
+
+.kpi-label {
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #627D98;
+}
+
+.kpi-value {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F2942;
+}
+
+/* Buttons */
+.primary-btn {
+    -fx-background-color: #1E88E5;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.primary-btn:hover {
+    -fx-background-color: #1565C0;
+}
+
+.accent-btn {
+    -fx-background-color: #00897B;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.accent-btn:hover {
+    -fx-background-color: #00695C;
+}
+
+.secondary-btn {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #102A43;
+    -fx-border-color: #BCCCDC;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+
+.secondary-btn:hover {
+    -fx-background-color: #F0F4F8;
+}
+
+.danger-outline-btn {
+    -fx-background-color: #FFF5F5;
+    -fx-text-fill: #C62828;
+    -fx-border-color: #EF9A9A;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 7 14 7 14;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.danger-outline-btn:hover {
+    -fx-background-color: #FFEBEE;
+}
+
+/* Inspector / Monospace Details */
+.inspector-area {
+    -fx-font-family: "Monospaced", "Consolas", monospace;
+    -fx-font-size: 12px;
+    -fx-control-inner-background: #F8FAFC;
+    -fx-text-fill: #102A43;
+    -fx-border-color: #DCE3EB;
+    -fx-border-radius: 4;
+}
+
+/* Seat Map */
+.seat-header-label {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #486581;
+}
+
+.seat-row-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #243B53;
+}
+
+.seat-btn {
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-cursor: hand;
+}
+
+.seat-first {
+    -fx-background-color: #FFF3E0;
+    -fx-border-color: #FB8C00;
+    -fx-text-fill: #E65100;
+}
+
+.seat-business {
+    -fx-background-color: #E3F2FD;
+    -fx-border-color: #1E88E5;
+    -fx-text-fill: #0D47A1;
+}
+
+.seat-economy {
+    -fx-background-color: #E8F5E9;
+    -fx-border-color: #43A047;
+    -fx-text-fill: #1B5E20;
+}
+
+.seat-selected {
+    -fx-background-color: #1565C0;
+    -fx-border-color: #0D47A1;
+    -fx-text-fill: #FFFFFF;
+}
+
+.seat-booked {
+    -fx-background-color: #FFCDD2;
+    -fx-border-color: #E53935;
+    -fx-text-fill: #B71C1C;
+}
+
+.legend-swatch {
+    -fx-min-width: 16;
+    -fx-min-height: 16;
+    -fx-border-width: 1;
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+}
+
+.legend-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: #334E68;
+}
+
+.clean-scroll {
+    -fx-background-color: transparent;
+    -fx-background: #FFFFFF;
+    -fx-border-color: transparent;
+}
+
+/* Status Bar */
+.status-bar {
+    -fx-background-color: #E6ECF2;
+    -fx-border-color: #CBD5E1 transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.status-prefix {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F2942;
+}
+
+.status-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: #334E68;
+}
