@@ -9,6 +9,7 @@ import javafx.scene.control.Alert;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Coordinates the shared {@link ReservationSystem}, observable KPI properties (JavaFX property binding),
@@ -86,14 +87,14 @@ public class MainController {
     }
 
     public void addRefreshListener(Runnable listener) {
-        if (listener != null) {
+        if (listener != null && !refreshListeners.contains(listener)) {
             refreshListeners.add(listener);
         }
     }
 
     public void refreshAllViews() {
         updateKpis();
-        for (Runnable listener : refreshListeners) {
+        for (Runnable listener : new ArrayList<>(refreshListeners)) {
             listener.run();
         }
     }
@@ -103,7 +104,7 @@ public class MainController {
         totalFlights.set(system.getFlights().size());
         totalPassengers.set(system.getPassengers().size());
         activeBookings.set(system.getActiveBookingCount());
-        confirmedRevenueText.set(String.format("$%.2f", system.calculateTotalRevenue()));
+        confirmedRevenueText.set(String.format(Locale.US, "$%.2f", system.calculateTotalRevenue()));
     }
 
     public void showInfoAlert(String title, String header, String content) {

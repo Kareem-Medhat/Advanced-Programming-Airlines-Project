@@ -3,6 +3,7 @@ package com.airline.model;
 import com.airline.model.enums.FlightStatus;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 /**
  * Concrete subclass representing a domestic flight.
@@ -56,7 +57,7 @@ public class DomesticFlight extends Flight implements Refundable {
         if (domesticTerminal == null || domesticTerminal.isBlank()) {
             throw new IllegalArgumentException("Domestic terminal cannot be null or blank.");
         }
-        this.domesticTerminal = domesticTerminal.trim().toUpperCase();
+        this.domesticTerminal = domesticTerminal.trim().toUpperCase(Locale.ROOT);
     }
 
     // ── Flight Polymorphic Overrides ──────────────────────────────────────
@@ -94,7 +95,7 @@ public class DomesticFlight extends Flight implements Refundable {
 
     @Override
     public String getRefundPolicy() {
-        return String.format("Domestic: %.0f%% refundable if cancelled more than %d hours before departure.",
+        return String.format(Locale.US, "Domestic: %.0f%% refundable if cancelled more than %d hours before departure.",
                 DomesticFlight.REFUND_RATE * 100, DomesticFlight.MIN_REFUND_HOURS);
     }
 }

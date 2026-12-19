@@ -5,6 +5,7 @@ import com.airline.exception.NonRefundableException;
 import com.airline.model.enums.BookingStatus;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -63,7 +64,7 @@ public class Booking implements Priceable, Refundable {
         if (bookingTime == null) {
             throw new IllegalArgumentException("Booking time cannot be null.");
         }
-        this.bookingId = bookingId.trim().toUpperCase();
+        this.bookingId = bookingId.trim().toUpperCase(Locale.ROOT);
         this.passenger = passenger;
         this.flight = flight;
         this.seat = seat;
@@ -143,7 +144,7 @@ public class Booking implements Priceable, Refundable {
         double seatFee = seat.calculatePrice();
         double subtotal = flightFare + seatFee;
         double discount = subtotal * passenger.getDiscountRate();
-        return String.format(
+        return String.format(Locale.US,
                 "Flight Fare (%s): $%.2f%n" +
                 "Seat %s (%s%s): $%.2f%n" +
                 "Subtotal: $%.2f%n" +
@@ -171,11 +172,19 @@ public class Booking implements Priceable, Refundable {
             return 0.0;
         }
         double flightPrice = flight.calculatePrice();
+        double refundRatio;
         if (flightPrice <= 0.0) {
-            return 0.0;
+            if (flight instanceof DomesticFlight) {
+                refundRatio = DomesticFlight.REFUND_RATE;
+            } else if (flight instanceof InternationalFlight) {
+                refundRatio = InternationalFlight.REFUND_RATE;
+            } else {
+                refundRatio = 0.0;
+            }
+        } else {
+            Refundable refundableFlight = (Refundable) flight;
+            refundRatio = refundableFlight.calculateRefundAmount() / flightPrice;
         }
-        Refundable refundableFlight = (Refundable) flight;
-        double refundRatio = refundableFlight.calculateRefundAmount() / flightPrice;
         return calculatePrice() * refundRatio;
     }
 
@@ -189,7 +198,7 @@ public class Booking implements Priceable, Refundable {
 
     @Override
     public String toString() {
-        return String.format("%s | %s | %s Seat %s | $%.2f [%s]",
+        return String.format(Locale.US, "%s | %s | %s Seat %s | $%.2f [%s]",
                 bookingId, passenger.getFullName(), flight.getFlightNumber(),
                 seat.getSeatNumber(), calculatePrice(), status.getDisplayName());
     }
@@ -207,6 +216,6 @@ public class Booking implements Priceable, Refundable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(bookingId.toUpperCase());
+        return Objects.hash(bookingId.toUpperCase(Locale.ROOT));
     }
 }

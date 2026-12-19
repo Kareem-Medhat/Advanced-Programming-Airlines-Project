@@ -76,15 +76,20 @@ class FlightPolymorphismTest {
 
     @Test
     @DisplayName("Derived properties compute arrival time, seat counts, and occupancy dynamically")
-    void testDerivedProperties() {
+    void testDerivedProperties() throws com.airline.exception.SeatAlreadyBookedException {
         assertEquals(baseTime.plusMinutes(70), domestic.getArrivalTime());
         assertEquals(16, domestic.getTotalSeatCount());
         assertEquals(16, domestic.getAvailableSeatCount());
         assertEquals(0, domestic.getBookedSeatCount());
         assertEquals(0.0, domestic.getOccupancyRate(), 0.001);
 
-        domestic.getSeats().get(0).release(); // still available
+        domestic.getSeats().get(0).reserve("MS-101");
+        assertEquals(15, domestic.getAvailableSeatCount());
+        assertEquals(1, domestic.getBookedSeatCount());
+        assertTrue(domestic.getOccupancyRate() > 0.0);
+        domestic.getSeats().get(0).release();
         assertEquals(16, domestic.getAvailableSeatCount());
+        assertEquals(0, domestic.getBookedSeatCount());
     }
 
     @Test
@@ -93,7 +98,7 @@ class FlightPolymorphismTest {
         assertAll("Refundable interface check",
                 () -> assertTrue(domestic instanceof Refundable),
                 () -> assertTrue(international instanceof Refundable),
-                () -> assertFalse((Object) charter instanceof Refundable),
+                () -> assertFalse(charter instanceof Refundable),
                 () -> assertTrue(domestic.isRefundEligible()),
                 () -> assertEquals(123.0 * 0.85, domestic.calculateRefundAmount(), 0.001),
                 () -> assertTrue(international.isRefundEligible()),

@@ -11,6 +11,9 @@ public class PassengerAirlineController {
     private final MainController mainController;
 
     public PassengerAirlineController(MainController mainController) {
+        if (mainController == null) {
+            throw new IllegalArgumentException("MainController cannot be null.");
+        }
         this.mainController = mainController;
     }
 
@@ -19,11 +22,12 @@ public class PassengerAirlineController {
                                      String email,
                                      String phone,
                                      LoyaltyTier loyaltyTier) {
-        String outcome = "";
+        String outcome = null;
         try {
             Passenger passenger = new Passenger(fullName, passportNumber, email, phone, loyaltyTier);
             mainController.getSystem().registerPassenger(passenger);
             outcome = "Registered passenger " + passenger.getFullName() + " (" + passenger.getPassengerId() + ").";
+            mainController.setStatusMessage(outcome);
             mainController.refreshAllViews();
             mainController.showInfoAlert("Passenger Registered",
                     passenger.getFullName(),
@@ -31,19 +35,23 @@ public class PassengerAirlineController {
             return true;
         } catch (IllegalArgumentException ex) {
             outcome = "Passenger registration failed: " + ex.getMessage();
+            mainController.setStatusMessage(outcome);
             mainController.showErrorAlert("Validation Error", "IllegalArgumentException", ex.getMessage());
             return false;
         } finally {
-            mainController.setStatusMessage(outcome);
+            if (outcome != null) {
+                mainController.setStatusMessage(outcome);
+            }
         }
     }
 
     public boolean registerAirline(String code, String name, String country) {
-        String outcome = "";
+        String outcome = null;
         try {
             Airline airline = new Airline(code, name, country);
             mainController.getSystem().addAirline(airline);
             outcome = "Added airline " + airline.getName() + " (" + airline.getAirlineCode() + ").";
+            mainController.setStatusMessage(outcome);
             mainController.refreshAllViews();
             mainController.showInfoAlert("Airline Added",
                     airline.toString(),
@@ -51,10 +59,13 @@ public class PassengerAirlineController {
             return true;
         } catch (IllegalArgumentException ex) {
             outcome = "Airline registration failed: " + ex.getMessage();
+            mainController.setStatusMessage(outcome);
             mainController.showErrorAlert("Validation Error", "IllegalArgumentException", ex.getMessage());
             return false;
         } finally {
-            mainController.setStatusMessage(outcome);
+            if (outcome != null) {
+                mainController.setStatusMessage(outcome);
+            }
         }
     }
 }

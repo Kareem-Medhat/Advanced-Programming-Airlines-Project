@@ -131,7 +131,7 @@ public class DashboardView extends VBox {
         TableColumn<Airline, Integer> countCol = new TableColumn<>("Scheduled Flights");
         countCol.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getFlightCount()));
 
-        airlineTable.getColumns().addAll(codeCol, nameCol, countryCol, countCol);
+        airlineTable.getColumns().addAll(java.util.List.of(codeCol, nameCol, countryCol, countCol));
     }
 
     private void refresh() {

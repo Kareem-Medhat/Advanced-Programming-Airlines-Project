@@ -127,14 +127,15 @@ public class ManageBookingsView extends VBox {
         TableColumn<Booking, String> statusCol = new TableColumn<>("Status");
         statusCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(d.getValue().getStatus().getDisplayName()));
 
-        bookingsTable.getColumns().addAll(idCol, passCol, flightCol, typeCol, seatCol, classCol, priceCol, eligibleCol, statusCol);
+        bookingsTable.getColumns().addAll(java.util.List.of(idCol, passCol, flightCol, typeCol, seatCol, classCol, priceCol, eligibleCol, statusCol));
     }
 
     private void updateDetail(Booking booking) {
         if (booking == null) {
+            detailArea.setText("Select a booking row to inspect its itemized Priceable breakdown and Refundable policy.");
             return;
         }
-        detailArea.setText(String.format(
+        detailArea.setText(String.format(java.util.Locale.US,
                 "%s%n%nRefund Eligible: %s   |   Estimated Refund Amount: $%.2f%nPolicy: %s",
                 booking.getPriceBreakdown(),
                 booking.isRefundEligible() ? "YES" : "NO",
@@ -147,7 +148,7 @@ public class ManageBookingsView extends VBox {
         bookingsTable.setItems(FXCollections.observableArrayList(mainController.getSystem().getBookings()));
         if (prev != null) {
             bookingsTable.getSelectionModel().select(prev);
-            updateDetail(prev);
         }
+        updateDetail(bookingsTable.getSelectionModel().getSelectedItem());
     }
 }

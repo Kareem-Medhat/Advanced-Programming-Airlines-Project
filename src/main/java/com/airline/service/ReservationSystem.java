@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Core service facade managing airlines, flights, passengers, bookings, sorting, and refunds.
@@ -93,11 +94,17 @@ public class ReservationSystem {
                     "Flight '" + flight.getFlightNumber() + "' is already registered.");
         }
         Airline airline = flight.getAirline();
-        if (findAirlineByCode(airline.getAirlineCode()) == null) {
-            airlines.add(airline);
+        Airline existingAirline = findAirlineByCode(airline.getAirlineCode());
+        if (existingAirline != null && existingAirline != airline) {
+            throw new IllegalArgumentException(
+                    "Airline code '" + airline.getAirlineCode()
+                            + "' is already registered with a different Airline instance.");
         }
         if (airline.findFlightByNumber(flight.getFlightNumber()) == null) {
             airline.addFlight(flight);
+        }
+        if (existingAirline == null) {
+            airlines.add(airline);
         }
         flights.add(flight);
     }
@@ -156,12 +163,12 @@ public class ReservationSystem {
         String typeFilter = normalizeFilter(flightType);
 
         for (Flight flight : flights) {
-            boolean okOrigin = originFilter.isEmpty() || flight.getOrigin().toLowerCase().contains(originFilter);
-            boolean okDest = destFilter.isEmpty() || flight.getDestination().toLowerCase().contains(destFilter);
+            boolean okOrigin = originFilter.isEmpty() || flight.getOrigin().toLowerCase(Locale.ROOT).contains(originFilter);
+            boolean okDest = destFilter.isEmpty() || flight.getDestination().toLowerCase(Locale.ROOT).contains(destFilter);
             boolean okAirline = airlineFilter.isEmpty()
-                    || flight.getAirline().getAirlineCode().toLowerCase().equals(airlineFilter);
+                    || flight.getAirline().getAirlineCode().toLowerCase(Locale.ROOT).equals(airlineFilter);
             boolean okType = typeFilter.isEmpty() || typeFilter.equals("all")
-                    || flight.getFlightType().toLowerCase().equals(typeFilter);
+                    || flight.getFlightType().toLowerCase(Locale.ROOT).equals(typeFilter);
 
             if (okOrigin && okDest && okAirline && okType) {
                 matches.add(flight);
@@ -171,7 +178,7 @@ public class ReservationSystem {
     }
 
     private String normalizeFilter(String value) {
-        return (value == null) ? "" : value.trim().toLowerCase();
+        return (value == null) ? "" : value.trim().toLowerCase(Locale.ROOT);
     }
 
     // ── Passenger Management ──────────────────────────────────────────────
@@ -272,15 +279,16 @@ public class ReservationSystem {
         if (item == null) {
             throw new IllegalArgumentException("Refundable item cannot be null.");
         }
+        if (item instanceof Booking booking) {
+            double refundAmount = booking.calculateRefundAmount();
+            booking.markRefunded();
+            return refundAmount;
+        }
         if (!item.isRefundEligible()) {
             throw new NonRefundableException(
                     "Item is not eligible for refund. " + item.getRefundPolicy());
         }
-        double refundAmount = item.calculateRefundAmount();
-        if (item instanceof Booking booking) {
-            booking.markRefunded();
-        }
-        return refundAmount;
+        return item.calculateRefundAmount();
     }
 
     // ── Financial & Polymorphic Helpers ───────────────────────────────────

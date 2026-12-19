@@ -8,6 +8,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -82,21 +83,21 @@ public abstract class Flight implements Comparable<Flight>, Priceable {
         if (durationMinutes <= 0) {
             throw new IllegalArgumentException("Flight duration must be positive.");
         }
-        if (basePrice < 0) {
-            throw new IllegalArgumentException("Base price cannot be negative.");
+        if (!Double.isFinite(basePrice) || basePrice < 0) {
+            throw new IllegalArgumentException("Base price must be a finite non-negative number.");
         }
         if (firstRows < 0 || businessRows < 0 || economyRows < 0
-                || (firstRows + businessRows + economyRows) == 0) {
+                || ((long) firstRows + businessRows + economyRows) == 0L) {
             throw new IllegalArgumentException("Flight must have at least one seat row.");
         }
 
-        this.flightNumber = flightNumber.trim().toUpperCase();
+        this.flightNumber = flightNumber.trim().toUpperCase(Locale.ROOT);
         this.airline = airline;
-        this.origin = origin.trim().toUpperCase();
-        this.destination = destination.trim().toUpperCase();
+        this.origin = origin.trim().toUpperCase(Locale.ROOT);
+        this.destination = destination.trim().toUpperCase(Locale.ROOT);
         this.departureTime = departureTime;
         this.durationMinutes = durationMinutes;
-        this.basePrice = basePrice;
+        this.basePrice = (basePrice == 0.0) ? 0.0 : basePrice;
         this.seats = new ArrayList<>();
         this.status = FlightStatus.SCHEDULED;
 
@@ -142,7 +143,7 @@ public abstract class Flight implements Comparable<Flight>, Priceable {
         if (origin == null || origin.isBlank()) {
             throw new IllegalArgumentException("Origin airport cannot be null or blank.");
         }
-        String normalized = origin.trim().toUpperCase();
+        String normalized = origin.trim().toUpperCase(Locale.ROOT);
         if (normalized.equalsIgnoreCase(this.destination)) {
             throw new IllegalArgumentException("Origin and destination cannot be identical.");
         }
@@ -157,7 +158,7 @@ public abstract class Flight implements Comparable<Flight>, Priceable {
         if (destination == null || destination.isBlank()) {
             throw new IllegalArgumentException("Destination airport cannot be null or blank.");
         }
-        String normalized = destination.trim().toUpperCase();
+        String normalized = destination.trim().toUpperCase(Locale.ROOT);
         if (normalized.equalsIgnoreCase(this.origin)) {
             throw new IllegalArgumentException("Origin and destination cannot be identical.");
         }
@@ -191,10 +192,10 @@ public abstract class Flight implements Comparable<Flight>, Priceable {
     }
 
     public void setBasePrice(double basePrice) {
-        if (basePrice < 0) {
-            throw new IllegalArgumentException("Base price cannot be negative.");
+        if (!Double.isFinite(basePrice) || basePrice < 0) {
+            throw new IllegalArgumentException("Base price must be a finite non-negative number.");
         }
-        this.basePrice = basePrice;
+        this.basePrice = (basePrice == 0.0) ? 0.0 : basePrice;
     }
 
     public FlightStatus getStatus() {
@@ -296,7 +297,7 @@ public abstract class Flight implements Comparable<Flight>, Priceable {
 
     @Override
     public String getPriceBreakdown() {
-        return String.format("%s Flight %s (%s -> %s): Base $%.2f + Taxes/Fees $%.2f = Total $%.2f",
+        return String.format(Locale.US, "%s Flight %s (%s -> %s): Base $%.2f + Taxes/Fees $%.2f = Total $%.2f",
                 getFlightType(), flightNumber, origin, destination,
                 basePrice, calculateTaxesAndFees(), calculatePrice());
     }
@@ -317,7 +318,7 @@ public abstract class Flight implements Comparable<Flight>, Priceable {
 
     @Override
     public String toString() {
-        return String.format("%s [%s] %s -> %s ($%.2f)",
+        return String.format(Locale.US, "%s [%s] %s -> %s ($%.2f)",
                 flightNumber, getFlightType(), origin, destination, calculatePrice());
     }
 
@@ -334,6 +335,6 @@ public abstract class Flight implements Comparable<Flight>, Priceable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(flightNumber.toUpperCase());
+        return Objects.hash(flightNumber.toUpperCase(Locale.ROOT));
     }
 }

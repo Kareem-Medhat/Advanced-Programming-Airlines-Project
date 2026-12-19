@@ -68,10 +68,10 @@ public class CharterFlight extends Flight {
     }
 
     public void setCharterFlatFee(double charterFlatFee) {
-        if (charterFlatFee < 0) {
-            throw new IllegalArgumentException("Charter flat fee cannot be negative.");
+        if (!Double.isFinite(charterFlatFee) || charterFlatFee < 0) {
+            throw new IllegalArgumentException("Charter flat fee must be a finite non-negative number.");
         }
-        this.charterFlatFee = charterFlatFee;
+        this.charterFlatFee = (charterFlatFee == 0.0) ? 0.0 : charterFlatFee;
     }
 
     public boolean isPrivateLoungeIncluded() {

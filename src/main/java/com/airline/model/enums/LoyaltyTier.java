@@ -1,5 +1,7 @@
 package com.airline.model.enums;
 
+import java.util.Locale;
+
 /**
  * Frequent-flyer loyalty tiers and their corresponding fare discount rates.
  */
@@ -27,6 +29,6 @@ public enum LoyaltyTier {
 
     @Override
     public String toString() {
-        return String.format("%s (%.0f%% off)", displayName, discountRate * 100);
+        return String.format(Locale.US, "%s (%.0f%% off)", displayName, discountRate * 100);
     }
 }

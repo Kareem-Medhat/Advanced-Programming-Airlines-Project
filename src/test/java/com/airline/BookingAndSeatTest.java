@@ -110,7 +110,13 @@ class BookingAndSeatTest {
         assertAll("Post-refund state",
                 () -> assertEquals(expectedRefund, actualRefund, 0.001),
                 () -> assertEquals(BookingStatus.REFUNDED, booking.getStatus()),
-                () -> assertFalse(flight.findSeat("3B").isBooked())
+                () -> assertFalse(flight.findSeat("3B").isBooked()),
+                () -> assertEquals(0, system.getActiveBookingCount()),
+                () -> assertEquals(0.0, system.calculateTotalRevenue(), 0.001)
         );
+
+        org.junit.jupiter.api.Assertions.assertThrows(
+                com.airline.exception.InvalidBookingException.class,
+                () -> system.processRefund(booking));
     }
 }

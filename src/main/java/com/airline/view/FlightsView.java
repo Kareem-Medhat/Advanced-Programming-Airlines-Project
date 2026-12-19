@@ -2,6 +2,7 @@ package com.airline.view;
 
 import com.airline.controller.MainController;
 import com.airline.model.Airline;
+import com.airline.model.CharterFlight;
 import com.airline.model.Flight;
 import com.airline.model.Refundable;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -26,14 +27,20 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+import java.net.URL;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Displays flights in a filterable TableView with one-click generic sorting ({@code Arrays.sort}),
  * an Add Flight modal dialog, and a live Polymorphism Inspector panel.
  */
 public class FlightsView extends VBox {
+    private static final String DEFAULT_INSPECTOR_TEXT =
+            "Click any flight in the table to inspect its runtime subclass, polymorphic calculatePrice() breakdown, special requirements, and Refundable interface policy.";
+
     private final MainController mainController;
     private final TableView<Flight> flightsTable;
     private final TextField originFilterField;
@@ -106,21 +113,29 @@ public class FlightsView extends VBox {
         Button genericSortBtn = new Button("Sort Flights by Price (Arrays.sort)");
         genericSortBtn.getStyleClass().add("primary-btn");
         genericSortBtn.setOnAction(e -> {
-            Flight[] sorted = mainController.getFlightController().sortFlightsByPriceGeneric();
+            Flight[] sorted = mainController.getFlightController().sortFlights(
+                    flightsTable.getItems(), null,
+                    "using genericSort(Flight[]) -> Arrays.sort (by total price)");
             flightsTable.setItems(FXCollections.observableArrayList(sorted));
         });
 
         Button sortDepartureBtn = new Button("Sort by Departure");
         sortDepartureBtn.getStyleClass().add("secondary-btn");
         sortDepartureBtn.setOnAction(e -> {
-            Flight[] sorted = mainController.getFlightController().sortFlightsByDeparture();
+            Flight[] sorted = mainController.getFlightController().sortFlights(
+                    flightsTable.getItems(),
+                    Comparator.comparing(Flight::getDepartureTime),
+                    "by departure time using Comparator");
             flightsTable.setItems(FXCollections.observableArrayList(sorted));
         });
 
         Button sortSeatsBtn = new Button("Sort by Available Seats");
         sortSeatsBtn.getStyleClass().add("secondary-btn");
         sortSeatsBtn.setOnAction(e -> {
-            Flight[] sorted = mainController.getFlightController().sortFlightsByAvailableSeats();
+            Flight[] sorted = mainController.getFlightController().sortFlights(
+                    flightsTable.getItems(),
+                    Comparator.comparingInt(Flight::getAvailableSeatCount).reversed(),
+                    "by available seats (highest first)");
             flightsTable.setItems(FXCollections.observableArrayList(sorted));
         });
 
@@ -139,7 +154,7 @@ public class FlightsView extends VBox {
         inspectorArea.setEditable(false);
         inspectorArea.setPrefRowCount(5);
         inspectorArea.getStyleClass().add("inspector-area");
-        inspectorArea.setText("Click any flight in the table to inspect its runtime subclass, polymorphic calculatePrice() breakdown, special requirements, and Refundable interface policy.");
+        inspectorArea.setText(FlightsView.DEFAULT_INSPECTOR_TEXT);
 
         inspectorCard.getChildren().addAll(inspectorTitle, inspectorArea);
 
@@ -170,13 +185,13 @@ public class FlightsView extends VBox {
         depCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(d.getValue().getDepartureTime().format(Flight.DISPLAY_TIME_FORMAT)));
 
         TableColumn<Flight, String> baseCol = new TableColumn<>("Base ($)");
-        baseCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(String.format("%.2f", d.getValue().getBasePrice())));
+        baseCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(String.format(Locale.US, "%.2f", d.getValue().getBasePrice())));
 
         TableColumn<Flight, String> taxCol = new TableColumn<>("Taxes/Fees ($)");
-        taxCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(String.format("%.2f", d.getValue().calculateTaxesAndFees())));
+        taxCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(String.format(Locale.US, "%.2f", d.getValue().calculateTaxesAndFees())));
 
         TableColumn<Flight, String> totalCol = new TableColumn<>("Total Fare ($)");
-        totalCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(String.format("%.2f", d.getValue().calculatePrice())));
+        totalCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(String.format(Locale.US, "%.2f", d.getValue().calculatePrice())));
 
         TableColumn<Flight, Integer> bagCol = new TableColumn<>("Bag (kg)");
         bagCol.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getBaggageAllowanceKg()));
@@ -188,8 +203,8 @@ public class FlightsView extends VBox {
         TableColumn<Flight, String> refCol = new TableColumn<>("Refundable");
         refCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(d.getValue() instanceof Refundable ? "Yes" : "No"));
 
-        flightsTable.getColumns().addAll(
-                numCol, airlineCol, typeCol, routeCol, depCol, baseCol, taxCol, totalCol, bagCol, seatsCol, refCol);
+        flightsTable.getColumns().addAll(List.of(
+                numCol, airlineCol, typeCol, routeCol, depCol, baseCol, taxCol, totalCol, bagCol, seatsCol, refCol));
     }
 
     private void applyFilter() {
@@ -204,11 +219,12 @@ public class FlightsView extends VBox {
 
     private void updateInspector(Flight flight) {
         if (flight == null) {
+            inspectorArea.setText(FlightsView.DEFAULT_INSPECTOR_TEXT);
             return;
         }
         String refundInfo;
         if (flight instanceof Refundable refundable) {
-            refundInfo = String.format("Implements Refundable: YES | Eligible now: %s | Est. Refund: $%.2f%nPolicy: %s",
+            refundInfo = String.format(Locale.US, "Implements Refundable: YES | Eligible now: %s | Est. Refund: $%.2f%nPolicy: %s",
                     refundable.isRefundEligible() ? "Yes" : "No",
                     refundable.calculateRefundAmount(),
                     refundable.getRefundPolicy());
@@ -216,7 +232,7 @@ public class FlightsView extends VBox {
             refundInfo = "Implements Refundable: NO (Charter flights are strictly non-refundable).";
         }
 
-        inspectorArea.setText(String.format(
+        inspectorArea.setText(String.format(Locale.US,
                 "Runtime Class: com.airline.model.%s   |   Status: %s   |   Total Flights Created (static): %d%n" +
                 "Price Breakdown: %s%n" +
                 "Arrival Time (derived): %s   |   Occupancy (derived): %.1f%% (%d/%d booked)%n" +
@@ -237,10 +253,14 @@ public class FlightsView extends VBox {
     private void openAddFlightDialog() {
         Stage dialog = new Stage();
         dialog.initModality(Modality.APPLICATION_MODAL);
+        if (getScene() != null && getScene().getWindow() != null) {
+            dialog.initOwner(getScene().getWindow());
+        }
         dialog.setTitle("Add New Flight");
 
         VBox root = new VBox(12);
         root.setPadding(new Insets(18));
+        root.getStyleClass().add("app-root");
 
         GridPane grid = new GridPane();
         grid.setHgap(10);
@@ -270,46 +290,47 @@ public class FlightsView extends VBox {
         CheckBox flag1 = new CheckBox("Visa Required");
         CheckBox flag2 = new CheckBox("Meal / Lounge Included");
 
-        extraLabel2.setVisible(false);
-        extraText2.setVisible(false);
-        flag1.setVisible(false);
-        flag2.setVisible(false);
+        setNodeVisible(extraLabel2, false);
+        setNodeVisible(extraText2, false);
+        setNodeVisible(flag1, false);
+        setNodeVisible(flag2, false);
 
         typeCombo.setOnAction(e -> {
             String selected = typeCombo.getValue();
             if ("Domestic".equals(selected)) {
                 extraLabel1.setText("Terminal:");
                 extraText1.setText("T3");
-                extraLabel1.setVisible(true);
-                extraText1.setVisible(true);
-                extraLabel2.setVisible(false);
-                extraText2.setVisible(false);
-                flag1.setVisible(false);
-                flag2.setVisible(false);
+                setNodeVisible(extraLabel1, true);
+                setNodeVisible(extraText1, true);
+                setNodeVisible(extraLabel2, false);
+                setNodeVisible(extraText2, false);
+                setNodeVisible(flag1, false);
+                setNodeVisible(flag2, false);
             } else if ("International".equals(selected)) {
-                extraLabel1.setVisible(false);
-                extraText1.setVisible(false);
+                setNodeVisible(extraLabel1, false);
+                setNodeVisible(extraText1, false);
                 extraLabel2.setText("Customs Fee ($):");
                 extraText2.setText("65");
-                extraLabel2.setVisible(true);
-                extraText2.setVisible(true);
+                setNodeVisible(extraLabel2, true);
+                setNodeVisible(extraText2, true);
                 flag1.setText("Visa Required");
                 flag2.setText("Meal Service Included");
-                flag1.setVisible(true);
-                flag2.setVisible(true);
+                setNodeVisible(flag1, true);
+                setNodeVisible(flag2, true);
             } else {
                 extraLabel1.setText("Charter Operator:");
                 extraText1.setText("Sinai Tours");
-                extraLabel1.setVisible(true);
-                extraText1.setVisible(true);
+                setNodeVisible(extraLabel1, true);
+                setNodeVisible(extraText1, true);
                 extraLabel2.setText("Charter Flat Fee ($):");
-                extraText2.setText("90");
-                extraLabel2.setVisible(true);
-                extraText2.setVisible(true);
-                flag1.setVisible(false);
+                extraText2.setText(String.valueOf(CharterFlight.DEFAULT_CHARTER_FEE));
+                setNodeVisible(extraLabel2, true);
+                setNodeVisible(extraText2, true);
+                setNodeVisible(flag1, false);
                 flag2.setText("Private Lounge Included");
-                flag2.setVisible(true);
+                setNodeVisible(flag2, true);
             }
+            dialog.sizeToScene();
         });
 
         int r = 0;
@@ -339,8 +360,10 @@ public class FlightsView extends VBox {
         HBox buttons = new HBox(10);
         buttons.setAlignment(Pos.CENTER_RIGHT);
         Button cancelBtn = new Button("Cancel");
+        cancelBtn.getStyleClass().add("secondary-btn");
         cancelBtn.setOnAction(e -> dialog.close());
         Button saveBtn = new Button("Create Flight");
+        saveBtn.getStyleClass().add("primary-btn");
         saveBtn.setDefaultButton(true);
         saveBtn.setOnAction(e -> {
             String type = typeCombo.getValue();
@@ -372,8 +395,19 @@ public class FlightsView extends VBox {
         buttons.getChildren().addAll(cancelBtn, saveBtn);
         root.getChildren().addAll(grid, buttons);
 
-        dialog.setScene(new Scene(root, 460, 460));
+        Scene scene = new Scene(root);
+        URL css = getClass().getResource("/com/airline/styles.css");
+        if (css != null) {
+            scene.getStylesheets().add(css.toExternalForm());
+        }
+        dialog.setScene(scene);
+        dialog.sizeToScene();
         dialog.showAndWait();
+    }
+
+    private void setNodeVisible(javafx.scene.Node node, boolean visible) {
+        node.setVisible(visible);
+        node.setManaged(visible);
     }
 
     private void refresh() {

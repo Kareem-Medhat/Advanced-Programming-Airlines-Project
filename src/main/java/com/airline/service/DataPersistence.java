@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Handles CSV export of flights and bookings, demonstrating checked {@link IOException}
@@ -29,6 +30,11 @@ public final class DataPersistence {
         if (outputPath == null) {
             throw new IllegalArgumentException("Output path cannot be null.");
         }
+        for (Booking b : bookings) {
+            if (b == null) {
+                throw new IllegalArgumentException("Bookings list cannot contain null entries.");
+            }
+        }
         ensureParentDirectory(outputPath);
 
         try (BufferedWriter writer = Files.newBufferedWriter(outputPath, StandardCharsets.UTF_8)) {
@@ -43,7 +49,7 @@ public final class DataPersistence {
                         csv(b.getFlight().getFlightType()),
                         csv(b.getSeat().getSeatNumber()),
                         csv(b.getSeat().getSeatClass().getDisplayName()),
-                        String.format("%.2f", b.calculatePrice()),
+                        String.format(Locale.US, "%.2f", b.calculatePrice()),
                         csv(b.getStatus().getDisplayName()),
                         csv(b.getBookingTime().format(Flight.DISPLAY_TIME_FORMAT))
                 ));
@@ -62,6 +68,11 @@ public final class DataPersistence {
         if (outputPath == null) {
             throw new IllegalArgumentException("Output path cannot be null.");
         }
+        for (Flight f : flights) {
+            if (f == null) {
+                throw new IllegalArgumentException("Flights list cannot contain null entries.");
+            }
+        }
         ensureParentDirectory(outputPath);
 
         try (BufferedWriter writer = Files.newBufferedWriter(outputPath, StandardCharsets.UTF_8)) {
@@ -76,9 +87,9 @@ public final class DataPersistence {
                         csv(f.getDestination()),
                         csv(f.getDepartureTime().format(Flight.DISPLAY_TIME_FORMAT)),
                         csv(f.getArrivalTime().format(Flight.DISPLAY_TIME_FORMAT)),
-                        String.format("%.2f", f.getBasePrice()),
-                        String.format("%.2f", f.calculateTaxesAndFees()),
-                        String.format("%.2f", f.calculatePrice()),
+                        String.format(Locale.US, "%.2f", f.getBasePrice()),
+                        String.format(Locale.US, "%.2f", f.calculateTaxesAndFees()),
+                        String.format(Locale.US, "%.2f", f.calculatePrice()),
                         String.valueOf(f.getBaggageAllowanceKg()),
                         String.valueOf(f.getAvailableSeatCount()),
                         csv(f.getStatus().getDisplayName())
@@ -99,7 +110,7 @@ public final class DataPersistence {
         if (value == null) {
             return "";
         }
-        if (value.contains(",") || value.contains("\"") || value.contains("\n")) {
+        if (value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r")) {
             return "\"" + value.replace("\"", "\"\"") + "\"";
         }
         return value;

@@ -29,31 +29,39 @@ package "com.airline.service" {
         -flights: List<Flight>
         -passengers: List<Passenger>
         -bookings: List<Booking>
+        +ReservationSystem()
+        +getAirlines(): List<Airline>
+        +getFlights(): List<Flight>
+        +getPassengers(): List<Passenger>
+        +getBookings(): List<Booking>
         +addAirline(a: Airline): void
+        +findAirlineByCode(code: String): Airline
         +addFlight(f: Flight): void
         +findFlightByNumber(num: String): Flight
         +registerPassenger(p: Passenger): void
         +findPassengerById(id: String): Passenger
+        +findBookingById(id: String): Booking
         +getSortedFlights(): Flight[]
         +getSortedFlights(c: Comparator<Flight>): Flight[]
-        +searchFlights(orig, dest, code, type): List<Flight>
-        +createBooking(pId, fNum, seat): Booking
+        +searchFlights(orig: String, dest: String, code: String, type: String): List<Flight>
+        +createBooking(pId: String, fNum: String, seat: String): Booking
         +cancelBooking(bookingId: String): void
         +processRefund(item: Refundable): double
+        +getActiveBookingCount(): int
         +calculateTotalRevenue(): double
         +calculateTotalPrice(items: Priceable[]): double
     }
 
     class SortUtils <<utility>> {
         -SortUtils()
-        {static} +genericSort(array: T[]): void
-        {static} +genericSort(array: T[], c: Comparator): void
+        {static} +<T extends Comparable<T>> genericSort(array: T[]): void
+        {static} +<T> genericSort(array: T[], c: Comparator<? super T>): void
     }
 
     class DataPersistence <<utility>> {
         -DataPersistence()
-        {static} +exportBookingsCsv(list, path: Path): void
-        {static} +exportFlightsCsv(list, path: Path): void
+        {static} +exportBookingsCsv(bookings: List<Booking>, path: Path): void
+        {static} +exportFlightsCsv(flights: List<Flight>, path: Path): void
     }
 }
 
@@ -74,6 +82,7 @@ package "com.airline.model" {
     }
 
     abstract class Flight {
+        {static} +DISPLAY_TIME_FORMAT: DateTimeFormatter
         {static} -totalFlightsCreated: int = 0
         -flightNumber: String
         -airline: Airline
@@ -94,7 +103,10 @@ package "com.airline.model" {
         +calculatePrice(): double
         +getPriceBreakdown(): String
         +getArrivalTime(): LocalDateTime
+        +getTotalSeatCount(): int
         +getAvailableSeatCount(): int
+        +getBookedSeatCount(): int
+        +getAvailableSeats(): List<Seat>
         +getOccupancyRate(): double
         +findSeat(seatNum: String): Seat
         +compareTo(other: Flight): int
@@ -105,6 +117,7 @@ package "com.airline.model" {
         {static} +AIRPORT_FACILITY_FEE: double = 15.0
         {static} +REFUND_RATE: double = 0.85
         {static} +MIN_REFUND_HOURS: int = 24
+        {static} +BAGGAGE_ALLOWANCE_KG: int = 20
         -domesticTerminal: String
         +DomesticFlight()
         +DomesticFlight(..., terminal: String)
@@ -122,6 +135,7 @@ package "com.airline.model" {
         {static} +DEFAULT_CUSTOMS_FEE: double = 65.0
         {static} +REFUND_RATE: double = 0.75
         {static} +MIN_REFUND_HOURS: int = 48
+        {static} +BAGGAGE_ALLOWANCE_KG: int = 30
         -visaRequired: boolean
         -mealServiceIncluded: boolean
         -customsFee: double
@@ -138,6 +152,7 @@ package "com.airline.model" {
 
     class CharterFlight {
         {static} +DEFAULT_CHARTER_FEE: double = 95.0
+        {static} +BAGGAGE_ALLOWANCE_KG: int = 25
         -charterOperator: String
         -charterFlatFee: double
         -privateLoungeIncluded: boolean
@@ -188,6 +203,7 @@ package "com.airline.model" {
         -bookings: List<Booking>
         +Passenger()
         +Passenger(name, passport, email, phone, tier)
+        +Passenger(passengerId, name, passport, email, phone, tier)
         {static} +generateNextId(): String
         +getDiscountRate(): double
         +hasPassport(): boolean
@@ -204,6 +220,7 @@ package "com.airline.model" {
         -status: BookingStatus
         +Booking()
         +Booking(p: Passenger, f: Flight, s: Seat)
+        +Booking(bookingId, p, f, s, bookingTime)
         {static} +generateNextId(): String
         +cancel(): void
         +markRefunded(): void
@@ -221,32 +238,61 @@ package "com.airline.model.enums" {
         BOARDING
         DEPARTED
         CANCELLED
+        -displayName: String
+        +getDisplayName(): String
     }
     enum SeatClass {
         ECONOMY
         BUSINESS
         FIRST
+        -displayName: String
+        -surcharge: double
+        +getDisplayName(): String
+        +getSurcharge(): double
     }
     enum BookingStatus {
         CONFIRMED
         CANCELLED
         REFUNDED
+        -displayName: String
+        +getDisplayName(): String
     }
     enum LoyaltyTier {
         STANDARD
         SILVER
         GOLD
         PLATINUM
+        -displayName: String
+        -discountRate: double
+        +getDisplayName(): String
+        +getDiscountRate(): double
     }
 }
 
 package "com.airline.exception" {
     class Exception
-    class AirlineException extends Exception
-    class SeatAlreadyBookedException extends AirlineException
-    class FlightFullException extends AirlineException
-    class BookingNotFoundException extends AirlineException
-    class FlightNotFoundException extends AirlineException
+    class AirlineException extends Exception {
+        +AirlineException(message: String)
+        +AirlineException(message: String, cause: Throwable)
+    }
+    class SeatAlreadyBookedException extends AirlineException {
+        -seatNumber: String
+        -flightNumber: String
+        +getSeatNumber(): String
+        +getFlightNumber(): String
+    }
+    class FlightFullException extends AirlineException {
+        -flightNumber: String
+        +getFlightNumber(): String
+    }
+    class BookingNotFoundException extends AirlineException {
+        -bookingId: String
+        +getBookingId(): String
+    }
+    class FlightNotFoundException extends AirlineException {
+        -flightNumber: String
+        +getFlightNumber(): String
+    }
     class InvalidBookingException extends AirlineException
     class NonRefundableException extends AirlineException
 }
@@ -282,8 +328,10 @@ Booking "0..*" --> "1" Seat
 
 ' Layout hints & Dependencies
 ReservationSystem ..> SortUtils : uses
-ReservationSystem ..> DataPersistence
 ReservationSystem ..> AirlineException : throws
+Seat ..> SeatAlreadyBookedException : throws
+Booking ..> InvalidBookingException : throws
+Booking ..> NonRefundableException : throws
 "com.airline.model" -[hidden]-> "com.airline.model.enums"
 "com.airline.model.enums" -[hidden]-> "com.airline.exception"
 

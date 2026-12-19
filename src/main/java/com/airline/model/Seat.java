@@ -3,6 +3,7 @@ package com.airline.model;
 import com.airline.exception.SeatAlreadyBookedException;
 import com.airline.model.enums.SeatClass;
 
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -34,7 +35,7 @@ public class Seat implements Priceable {
         if (seatNumber == null || seatNumber.isBlank()) {
             throw new IllegalArgumentException("Seat number cannot be null or blank.");
         }
-        this.seatNumber = seatNumber.trim().toUpperCase();
+        this.seatNumber = seatNumber.trim().toUpperCase(Locale.ROOT);
         setSeatClass(seatClass);
         this.windowSeat = windowSeat;
         this.booked = false;
@@ -75,8 +76,12 @@ public class Seat implements Priceable {
      * @throws SeatAlreadyBookedException if this seat is already occupied
      */
     public void reserve(String flightNumber) throws SeatAlreadyBookedException {
+        if (flightNumber == null || flightNumber.isBlank()) {
+            throw new IllegalArgumentException("Flight number cannot be null or blank.");
+        }
+        String normalizedFlightNumber = flightNumber.trim();
         if (booked) {
-            throw new SeatAlreadyBookedException(seatNumber, flightNumber);
+            throw new SeatAlreadyBookedException(seatNumber, normalizedFlightNumber);
         }
         booked = true;
     }
@@ -97,17 +102,17 @@ public class Seat implements Priceable {
     @Override
     public String getPriceBreakdown() {
         StringBuilder sb = new StringBuilder();
-        sb.append(String.format("Seat %s (%s): $%.2f", seatNumber, seatClass.getDisplayName(), seatClass.getSurcharge()));
+        sb.append(String.format(Locale.US, "Seat %s (%s): $%.2f", seatNumber, seatClass.getDisplayName(), seatClass.getSurcharge()));
         if (windowSeat) {
-            sb.append(String.format(" + Window Seat Fee: $%.2f", Seat.WINDOW_SEAT_FEE));
+            sb.append(String.format(Locale.US, " + Window Seat Fee: $%.2f", Seat.WINDOW_SEAT_FEE));
         }
-        sb.append(String.format(" = $%.2f", calculatePrice()));
+        sb.append(String.format(Locale.US, " = $%.2f", calculatePrice()));
         return sb.toString();
     }
 
     @Override
     public String toString() {
-        return String.format("%s (%s%s) - %s",
+        return String.format(Locale.US, "%s (%s%s) - %s",
                 seatNumber,
                 seatClass.getDisplayName(),
                 windowSeat ? ", Window" : ", Aisle",
@@ -127,6 +132,6 @@ public class Seat implements Priceable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(seatNumber.toUpperCase());
+        return Objects.hash(seatNumber.toUpperCase(Locale.ROOT));
     }
 }

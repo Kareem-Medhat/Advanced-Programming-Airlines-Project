@@ -205,7 +205,7 @@ public class PassengersAirlinesView extends VBox {
         TableColumn<Passenger, Integer> countCol = new TableColumn<>("Bookings");
         countCol.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getBookings().size()));
 
-        passengerTable.getColumns().addAll(idCol, nameCol, passCol, emailCol, tierCol, countCol);
+        passengerTable.getColumns().addAll(java.util.List.of(idCol, nameCol, passCol, emailCol, tierCol, countCol));
     }
 
     private void configureAirlineTable() {
@@ -223,7 +223,7 @@ public class PassengersAirlinesView extends VBox {
         TableColumn<Airline, Integer> countCol = new TableColumn<>("Flights");
         countCol.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getFlightCount()));
 
-        airlineTable.getColumns().addAll(codeCol, nameCol, countryCol, countCol);
+        airlineTable.getColumns().addAll(java.util.List.of(codeCol, nameCol, countryCol, countCol));
     }
 
     private void updateBookingHistory(Passenger passenger) {
@@ -242,11 +242,15 @@ public class PassengersAirlinesView extends VBox {
 
     private void refresh() {
         Passenger selected = passengerTable.getSelectionModel().getSelectedItem();
+        Airline selectedAirline = airlineTable.getSelectionModel().getSelectedItem();
         passengerTable.setItems(FXCollections.observableArrayList(mainController.getSystem().getPassengers()));
         airlineTable.setItems(FXCollections.observableArrayList(mainController.getSystem().getAirlines()));
         if (selected != null) {
             passengerTable.getSelectionModel().select(selected);
-            updateBookingHistory(selected);
+        }
+        updateBookingHistory(passengerTable.getSelectionModel().getSelectedItem());
+        if (selectedAirline != null) {
+            airlineTable.getSelectionModel().select(selectedAirline);
         }
     }
 }

@@ -19,9 +19,11 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -44,6 +46,13 @@ class AirlineAndPassengerTest {
         assertThrows(IllegalArgumentException.class, () -> airline.addFlight(flight));
         assertTrue(airline.removeFlight("MS-555"));
         assertEquals(0, airline.getFlightCount());
+
+        ReservationSystem system = new ReservationSystem();
+        system.addAirline(airline);
+        Airline duplicate = new Airline("MS", "Duplicate EgyptAir", "Egypt");
+        DomesticFlight splitBrainFlight = new DomesticFlight("MS-556", duplicate, "CAI", "ASW",
+                LocalDateTime.now().plusDays(4), 85, 110.0, 0, 1, 2, "T3");
+        assertThrows(IllegalArgumentException.class, () -> system.addFlight(splitBrainFlight));
     }
 
     @RepeatedTest(5)
@@ -60,7 +69,8 @@ class AirlineAndPassengerTest {
     void testPassengerValidationAndPassportFlag() {
         Passenger p = new Passenger("Test User", "", "test@example.com", "010", LoyaltyTier.SILVER);
         assertEquals(0.05, p.getDiscountRate(), 0.001);
-        assertTrue(!p.hasPassport());
+        assertFalse(p.hasPassport());
+        assertThrows(IllegalArgumentException.class, () -> p.setEmail("@."));
 
         p.setPassportNumber("xy9988");
         assertTrue(p.hasPassport());
@@ -68,7 +78,7 @@ class AirlineAndPassengerTest {
     }
 
     @Test
-    @DisplayName("DataPersistence exports flights and bookings CSV files cleanly")
+    @DisplayName("DataPersistence exports flights and bookings CSV files cleanly across locales")
     void testCsvExports(@TempDir Path tempDir) throws IOException {
         ReservationSystem system = new ReservationSystem();
         SampleDataSeeder.seed(system);
@@ -76,8 +86,14 @@ class AirlineAndPassengerTest {
         Path flightsCsv = tempDir.resolve("flights.csv");
         Path bookingsCsv = tempDir.resolve("bookings.csv");
 
-        DataPersistence.exportFlightsCsv(system.getFlights(), flightsCsv);
-        DataPersistence.exportBookingsCsv(system.getBookings(), bookingsCsv);
+        Locale original = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.GERMANY);
+            DataPersistence.exportFlightsCsv(system.getFlights(), flightsCsv);
+            DataPersistence.exportBookingsCsv(system.getBookings(), bookingsCsv);
+        } finally {
+            Locale.setDefault(original);
+        }
 
         List<String> flightLines = Files.readAllLines(flightsCsv);
         List<String> bookingLines = Files.readAllLines(bookingsCsv);
@@ -86,5 +102,7 @@ class AirlineAndPassengerTest {
         assertEquals(1 + system.getBookings().size(), bookingLines.size());
         assertTrue(flightLines.get(0).startsWith("FlightNumber,Airline,Type"));
         assertTrue(bookingLines.get(0).startsWith("BookingID,PassengerID,PassengerName"));
+        assertEquals(13, flightLines.get(1).split(",").length);
+        assertEquals(10, bookingLines.get(1).split(",").length);
     }
 }

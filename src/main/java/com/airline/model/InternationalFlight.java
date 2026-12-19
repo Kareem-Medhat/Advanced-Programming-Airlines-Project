@@ -3,6 +3,7 @@ package com.airline.model;
 import com.airline.model.enums.FlightStatus;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 /**
  * Concrete subclass representing an international flight.
@@ -77,10 +78,10 @@ public class InternationalFlight extends Flight implements Refundable {
     }
 
     public void setCustomsFee(double customsFee) {
-        if (customsFee < 0) {
-            throw new IllegalArgumentException("Customs fee cannot be negative.");
+        if (!Double.isFinite(customsFee) || customsFee < 0) {
+            throw new IllegalArgumentException("Customs fee must be a finite non-negative number.");
         }
-        this.customsFee = customsFee;
+        this.customsFee = (customsFee == 0.0) ? 0.0 : customsFee;
     }
 
     // ── Flight Polymorphic Overrides ──────────────────────────────────────
@@ -120,7 +121,7 @@ public class InternationalFlight extends Flight implements Refundable {
 
     @Override
     public String getRefundPolicy() {
-        return String.format("International: %.0f%% refundable if cancelled more than %d hours before departure.",
+        return String.format(Locale.US, "International: %.0f%% refundable if cancelled more than %d hours before departure.",
                 InternationalFlight.REFUND_RATE * 100, InternationalFlight.MIN_REFUND_HOURS);
     }
 }

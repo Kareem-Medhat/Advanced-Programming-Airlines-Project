@@ -2,6 +2,7 @@ package com.airline.view;
 
 import com.airline.controller.MainController;
 import com.airline.model.Flight;
+import com.airline.model.InternationalFlight;
 import com.airline.model.Passenger;
 import com.airline.model.Seat;
 import com.airline.model.enums.SeatClass;
@@ -19,6 +20,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Interactive airplane cabin seat map and live {@code Priceable} fare breakdown view.
@@ -33,6 +35,7 @@ public class BookingView extends VBox {
     private final Button confirmBtn;
 
     private Seat selectedSeat;
+    private boolean isRefreshing;
 
     public BookingView(MainController mainController) {
         this.mainController = mainController;
@@ -59,13 +62,21 @@ public class BookingView extends VBox {
 
         flightCombo.setPrefWidth(300);
         flightCombo.setOnAction(e -> {
+            if (isRefreshing) {
+                return;
+            }
             selectedSeat = null;
             renderSeatMap();
             updateFarePreview();
         });
 
         passengerCombo.setPrefWidth(300);
-        passengerCombo.setOnAction(e -> updateFarePreview());
+        passengerCombo.setOnAction(e -> {
+            if (isRefreshing) {
+                return;
+            }
+            updateFarePreview();
+        });
 
         selectors.getChildren().addAll(
                 new Label("Flight:"), flightCombo,
@@ -209,10 +220,13 @@ public class BookingView extends VBox {
         btn.setOnAction(e -> {
             Passenger passenger = passengerCombo.getValue();
             if (seat.isBooked()) {
-                if (passenger != null) {
-                    mainController.getBookingController().createBooking(
-                            passenger.getPassengerId(), flight.getFlightNumber(), seat.getSeatNumber());
+                if (passenger == null) {
+                    mainController.showWarningAlert("No Selection", "No Passenger Selected",
+                            "Please select a passenger before attempting to book a seat.");
+                    return;
                 }
+                mainController.getBookingController().createBooking(
+                        passenger.getPassengerId(), flight.getFlightNumber(), seat.getSeatNumber());
                 return;
             }
             selectedSeat = seat;
@@ -235,8 +249,11 @@ public class BookingView extends VBox {
             summaryArea.setText("Select a flight and passenger to preview fare details.");
             return;
         }
+        String passportText = passenger.hasPassport()
+                ? passenger.getPassportNumber()
+                : (flight instanceof InternationalFlight ? "MISSING (Required for International!)" : "NOT ON FILE");
         if (selectedSeat == null) {
-            summaryArea.setText(String.format(
+            summaryArea.setText(String.format(Locale.US,
                     "Flight: %s (%s)%n" +
                     "Route: %s → %s%n" +
                     "Flight Fare: $%.2f%n" +
@@ -248,7 +265,7 @@ public class BookingView extends VBox {
                     flight.getOrigin(), flight.getDestination(),
                     flight.calculatePrice(),
                     passenger.getFullName(),
-                    passenger.hasPassport() ? passenger.getPassportNumber() : "NOT ON FILE",
+                    passportText,
                     passenger.getLoyaltyTier()));
             return;
         }
@@ -259,7 +276,7 @@ public class BookingView extends VBox {
         double discount = subtotal * passenger.getDiscountRate();
         double total = subtotal - discount;
 
-        summaryArea.setText(String.format(
+        summaryArea.setText(String.format(Locale.US,
                 "Flight: %s (%s)%n" +
                 "Route: %s → %s%n" +
                 "Flight Fare: $%.2f%n" +
@@ -281,7 +298,7 @@ public class BookingView extends VBox {
                 subtotal,
                 passenger.getLoyaltyTier().getDisplayName(), discount,
                 total,
-                passenger.hasPassport() ? passenger.getPassportNumber() : "MISSING (Required for International!)"));
+                passportText));
     }
 
     private void handleConfirmBooking() {
@@ -293,15 +310,20 @@ public class BookingView extends VBox {
             return;
         }
         String seatNum = selectedSeat.getSeatNumber();
-        selectedSeat = null;
-        mainController.getBookingController().createBooking(
-                passenger.getPassengerId(), flight.getFlightNumber(), seatNum);
+        if (mainController.getBookingController().createBooking(
+                passenger.getPassengerId(), flight.getFlightNumber(), seatNum) != null) {
+            selectedSeat = null;
+            renderSeatMap();
+            updateFarePreview();
+        }
     }
 
     private void handleTestOccupiedSeat() {
         Flight flight = flightCombo.getValue();
         Passenger passenger = passengerCombo.getValue();
         if (flight == null || passenger == null) {
+            mainController.showWarningAlert("Incomplete Selection", "Missing Selection",
+                    "Please select both a flight and a passenger first.");
             return;
         }
         for (Seat seat : flight.getSeats()) {
@@ -316,26 +338,34 @@ public class BookingView extends VBox {
     }
 
     private void refresh() {
-        Flight prevFlight = flightCombo.getValue();
-        Passenger prevPassenger = passengerCombo.getValue();
+        isRefreshing = true;
+        try {
+            Flight prevFlight = flightCombo.getValue();
+            Passenger prevPassenger = passengerCombo.getValue();
 
-        flightCombo.setItems(FXCollections.observableArrayList(mainController.getSystem().getFlights()));
-        passengerCombo.setItems(FXCollections.observableArrayList(mainController.getSystem().getPassengers()));
+            flightCombo.setItems(FXCollections.observableArrayList(mainController.getSystem().getFlights()));
+            passengerCombo.setItems(FXCollections.observableArrayList(mainController.getSystem().getPassengers()));
 
-        if (prevFlight != null && flightCombo.getItems().contains(prevFlight)) {
-            flightCombo.setValue(prevFlight);
-        } else if (!flightCombo.getItems().isEmpty()) {
-            flightCombo.setValue(flightCombo.getItems().get(0));
-        }
+            if (prevFlight != null && flightCombo.getItems().contains(prevFlight)) {
+                flightCombo.setValue(prevFlight);
+            } else if (!flightCombo.getItems().isEmpty()) {
+                flightCombo.setValue(flightCombo.getItems().get(0));
+                selectedSeat = null;
+            } else {
+                selectedSeat = null;
+            }
 
-        if (prevPassenger != null && passengerCombo.getItems().contains(prevPassenger)) {
-            passengerCombo.setValue(prevPassenger);
-        } else if (!passengerCombo.getItems().isEmpty()) {
-            passengerCombo.setValue(passengerCombo.getItems().get(0));
-        }
+            if (prevPassenger != null && passengerCombo.getItems().contains(prevPassenger)) {
+                passengerCombo.setValue(prevPassenger);
+            } else if (!passengerCombo.getItems().isEmpty()) {
+                passengerCombo.setValue(passengerCombo.getItems().get(0));
+            }
 
-        if (selectedSeat != null && selectedSeat.isBooked()) {
-            selectedSeat = null;
+            if (selectedSeat != null && selectedSeat.isBooked()) {
+                selectedSeat = null;
+            }
+        } finally {
+            isRefreshing = false;
         }
         renderSeatMap();
         updateFarePreview();

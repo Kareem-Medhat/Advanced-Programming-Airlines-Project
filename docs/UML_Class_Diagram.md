@@ -33,6 +33,7 @@ classDiagram
         +removeFlight(flightNumber: String) boolean
         +findFlightByNumber(flightNumber: String) Flight
         +getFlights() List~Flight~
+        +getFlightCount() int
     }
 
     class Seat {
@@ -51,6 +52,7 @@ classDiagram
 
     class Flight {
         <<abstract>>
+        +DISPLAY_TIME_FORMAT: DateTimeFormatter$
         -totalFlightsCreated: int$
         -flightNumber: String
         -airline: Airline
@@ -71,8 +73,12 @@ classDiagram
         +calculatePrice() double
         +getPriceBreakdown() String
         +getArrivalTime() LocalDateTime
+        +getTotalSeatCount() int
         +getAvailableSeatCount() int
+        +getBookedSeatCount() int
+        +getAvailableSeats() List~Seat~
         +getOccupancyRate() double
+        +findSeat(seatNumber: String) Seat
         +compareTo(other: Flight) int
     }
 
@@ -81,7 +87,10 @@ classDiagram
         +AIRPORT_FACILITY_FEE: double$
         +REFUND_RATE: double$
         +MIN_REFUND_HOURS: int$
+        +BAGGAGE_ALLOWANCE_KG: int$
         -domesticTerminal: String
+        +DomesticFlight()
+        +DomesticFlight(..., terminal: String)
         +getFlightType() String
         +calculateTaxesAndFees() double
         +getBaggageAllowanceKg() int
@@ -96,9 +105,12 @@ classDiagram
         +DEFAULT_CUSTOMS_FEE: double$
         +REFUND_RATE: double$
         +MIN_REFUND_HOURS: int$
+        +BAGGAGE_ALLOWANCE_KG: int$
         -visaRequired: boolean
         -mealServiceIncluded: boolean
         -customsFee: double
+        +InternationalFlight()
+        +InternationalFlight(..., visa, meal, fee)
         +getFlightType() String
         +calculateTaxesAndFees() double
         +getBaggageAllowanceKg() int
@@ -110,9 +122,12 @@ classDiagram
 
     class CharterFlight {
         +DEFAULT_CHARTER_FEE: double$
+        +BAGGAGE_ALLOWANCE_KG: int$
         -charterOperator: String
         -charterFlatFee: double
         -privateLoungeIncluded: boolean
+        +CharterFlight()
+        +CharterFlight(..., operator, fee, lounge)
         +getFlightType() String
         +calculateTaxesAndFees() double
         +getBaggageAllowanceKg() int
@@ -128,6 +143,9 @@ classDiagram
         -phone: String
         -loyaltyTier: LoyaltyTier
         -bookings: List~Booking~
+        +Passenger()
+        +Passenger(name, passport, email, phone, tier)
+        +Passenger(passengerId, name, passport, email, phone, tier)
         +generateNextId()$ String
         +getDiscountRate() double
         +hasPassport() boolean
@@ -142,6 +160,9 @@ classDiagram
         -seat: Seat
         -bookingTime: LocalDateTime
         -status: BookingStatus
+        +Booking()
+        +Booking(passenger: Passenger, flight: Flight, seat: Seat)
+        +Booking(bookingId, passenger, flight, seat, bookingTime)
         +generateNextId()$ String
         +cancel() void
         +markRefunded() void
@@ -152,10 +173,60 @@ classDiagram
         +getRefundPolicy() String
     }
 
+    class FlightStatus {
+        <<enumeration>>
+        SCHEDULED
+        BOARDING
+        DEPARTED
+        CANCELLED
+        -displayName: String
+        +getDisplayName() String
+    }
+
+    class SeatClass {
+        <<enumeration>>
+        ECONOMY
+        BUSINESS
+        FIRST
+        -displayName: String
+        -surcharge: double
+        +getDisplayName() String
+        +getSurcharge() double
+    }
+
+    class BookingStatus {
+        <<enumeration>>
+        CONFIRMED
+        CANCELLED
+        REFUNDED
+        -displayName: String
+        +getDisplayName() String
+    }
+
+    class LoyaltyTier {
+        <<enumeration>>
+        STANDARD
+        SILVER
+        GOLD
+        PLATINUM
+        -displayName: String
+        -discountRate: double
+        +getDisplayName() String
+        +getDiscountRate() double
+    }
+
     class SortUtils {
         <<utility>>
-        +genericSort(array: T[])$ void
-        +genericSort(array: T[], comparator)$ void
+        -SortUtils()
+        +genericSort~T extends Comparable~T~~(array: T[])$ void
+        +genericSort~T~(array: T[], comparator: Comparator~? super T~)$ void
+    }
+
+    class DataPersistence {
+        <<utility>>
+        -DataPersistence()
+        +exportBookingsCsv(bookings: List~Booking~, outputPath: Path)$ void
+        +exportFlightsCsv(flights: List~Flight~, outputPath: Path)$ void
     }
 
     class ReservationSystem {
@@ -163,31 +234,58 @@ classDiagram
         -flights: List~Flight~
         -passengers: List~Passenger~
         -bookings: List~Booking~
+        +ReservationSystem()
+        +getAirlines() List~Airline~
+        +getFlights() List~Flight~
+        +getPassengers() List~Passenger~
+        +getBookings() List~Booking~
         +addAirline(airline: Airline) void
+        +findAirlineByCode(code: String) Airline
         +addFlight(flight: Flight) void
         +findFlightByNumber(flightNumber: String) Flight
+        +registerPassenger(passenger: Passenger) void
+        +findPassengerById(passengerId: String) Passenger
+        +findBookingById(bookingId: String) Booking
         +getSortedFlights() Flight[]
+        +getSortedFlights(comparator: Comparator~Flight~) Flight[]
+        +searchFlights(origin, destination, airlineCode, flightType) List~Flight~
         +createBooking(passengerId, flightNumber, seatNumber) Booking
         +cancelBooking(bookingId: String) void
         +processRefund(item: Refundable) double
+        +getActiveBookingCount() int
         +calculateTotalRevenue() double
         +calculateTotalPrice(items: Priceable[]) double
     }
 
+    class Exception {
+        <<exception>>
+    }
     class AirlineException {
         <<exception>>
+        +AirlineException(message: String)
+        +AirlineException(message: String, cause: Throwable)
     }
     class SeatAlreadyBookedException {
         <<exception>>
+        -seatNumber: String
+        -flightNumber: String
+        +getSeatNumber() String
+        +getFlightNumber() String
     }
     class FlightFullException {
         <<exception>>
+        -flightNumber: String
+        +getFlightNumber() String
     }
     class BookingNotFoundException {
         <<exception>>
+        -bookingId: String
+        +getBookingId() String
     }
     class FlightNotFoundException {
         <<exception>>
+        -flightNumber: String
+        +getFlightNumber() String
     }
     class InvalidBookingException {
         <<exception>>
@@ -219,7 +317,11 @@ classDiagram
     Booking "0..*" --> "1" Seat : reserves
     ReservationSystem ..> SortUtils : uses
     ReservationSystem ..> AirlineException : throws
+    Seat ..> SeatAlreadyBookedException : throws
+    Booking ..> InvalidBookingException : throws
+    Booking ..> NonRefundableException : throws
 
+    AirlineException --|> Exception
     SeatAlreadyBookedException --|> AirlineException
     FlightFullException --|> AirlineException
     BookingNotFoundException --|> AirlineException

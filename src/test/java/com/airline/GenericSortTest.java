@@ -67,7 +67,8 @@ class GenericSortTest {
     void testSortWithCustomComparator() {
         Flight[] byDeparture = system.getSortedFlights(Comparator.comparing(Flight::getDepartureTime));
         for (int i = 0; i < byDeparture.length - 1; i++) {
-            assertTrue(!byDeparture[i].getDepartureTime().isAfter(byDeparture[i + 1].getDepartureTime()));
+            org.junit.jupiter.api.Assertions.assertFalse(
+                    byDeparture[i].getDepartureTime().isAfter(byDeparture[i + 1].getDepartureTime()));
         }
     }
 

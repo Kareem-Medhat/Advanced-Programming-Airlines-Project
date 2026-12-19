@@ -27,7 +27,7 @@
 Follow the exact order mandated by `Presentation_guidelines_and_mark_scheme_2026.pdf`:
 
 ### 1. System Overview + UML Class Diagram (3 minutes)
-- Open `docs/UML_Class_Diagram.png`.
+- Open `docs/UML_Class_Diagram.png` (covers core `model`, `model.enums`, `service`, and `exception` layers; walk through `controller` and `view` directly in code).
 - Explain the layered MVC architecture: `model` + `exception` → `service` → `controller` → `view` (JavaFX).
 - Highlight key UML notation from Chapter 13:
   - Italicized abstract class (`Flight`) and abstract methods (`getFlightType`, `calculateTaxesAndFees`, `getBaggageAllowanceKg`, `getSpecialRequirements`).
@@ -38,7 +38,7 @@ Follow the exact order mandated by `Presentation_guidelines_and_mark_scheme_2026
 - Present the Team Roles table above (30 seconds).
 
 ### 2. OOP Concepts Demonstration (3 minutes)
-- **Encapsulation**: Show `Flight.java` and `Passenger.java` — all fields are `private`; immutable IDs (`flightNumber`, `airlineCode`, `passengerId`, `bookingId`) have getters only; collections return `Collections.unmodifiableList(...)`; setters validate invariants.
+- **Encapsulation**: Show `Flight.java` and `Passenger.java` — all fields are `private`; immutable IDs (`flightNumber`, `airlineCode`, `passengerId`, `bookingId`) have getters only; collections return `Collections.unmodifiableList(...)`; required-field setters validate invariants while optional strings (`passportNumber`, `phone`) normalize `null` to `""`.
 - **No Derived Fields & Proper Static Usage** (Ch. 13 Slides 51–54): Point to `Flight.getArrivalTime()`, `Flight.getAvailableSeatCount()`, `Flight.getOccupancyRate()`, and `Flight.totalFlightsCreated` (accessed via `Flight.getTotalFlightsCreated()`, never set in a constructor parameter).
 - **Abstract Class vs. Interfaces** (Ch. 13 Slides 39–43):
   - `Flight` models a strong *"is-a"* hierarchy with shared state (`origin`, `destination`, `basePrice`, `seats`) and `protected` constructors.
@@ -54,7 +54,7 @@ Follow the exact order mandated by `Presentation_guidelines_and_mark_scheme_2026
 
 ### 4. Exception Handling (1 minute)
 - Show the custom checked exception hierarchy under `src/main/java/com/airline/exception/`: `AirlineException` → `SeatAlreadyBookedException`, `FlightFullException`, `BookingNotFoundException`, `FlightNotFoundException`, `InvalidBookingException`, `NonRefundableException`.
-- Show `BookingController.java` — domain/service methods **detect** and `throw` exceptions; controller **catches** each specific type in `try / catch / finally`, shows a clear JavaFX `Alert`, updates the status bar in `finally`, and keeps the GUI alive.
+- Show `BookingController.java` — domain/service methods **detect** and `throw` exceptions; controller **catches** each specific type in `try / catch / finally`, shows a clear JavaFX `Alert`, updates the status bar (including when `refundBooking(null)` reports no selection), and keeps the GUI alive.
 - Note that simple null checks use `if` statements (not `try/catch`), matching Chapter 12 Slides 69–70.
 
 ### 5. GUI Walkthrough (2 minutes)
@@ -74,12 +74,12 @@ Run via `mvn javafx:run` (or `Launcher.main` in IDE):
 3. **Interactive Seat Map & Exceptions (55 sec)**:
    - Open **Book Seat**. Select flight **`MS-060`** and click an available seat (`2B`) → show the live `Priceable` breakdown (flight fare + seat surcharge − loyalty discount) → click **Confirm Booking**.
    - Click the red booked seat **`2A`** (or click **Test SeatAlreadyBookedException**) → caught error dialog displays `SeatAlreadyBookedException` without crashing!
-   - Switch Flight to **`EK-924`** (International) and Passenger to **`Omar Tarek`** (no passport) → click an available seat → **Confirm Booking** → caught warning dialog displays `InvalidBookingException: Passport number is required for international flights`.
+   - Switch Flight to **`EK-924`** (International) and Passenger to **`Omar Tarek`** (no passport) → click an available seat → **Confirm Booking** → caught warning dialog displays `InvalidBookingException: Passport number is required for international flights (EK-924).`.
 4. **Bookings & Polymorphic Refunds (45 sec)**:
    - Open **Bookings & Refunds**.
    - Select the **Charter** booking (`NC-401`, Nadia Mansour) → click **Process Refund (Refundable)** → caught `NonRefundableException` alert!
    - Select the **Domestic** booking (`MS-060`, Salma Hassan) → click **Process Refund (Refundable)** → succeeds, shows exact 85% refund amount, changes status to `Refunded`, releases seat, and updates Dashboard KPIs.
-5. **Bonus Verification Mention (15 sec)**: Briefly mention the **33 passing JUnit 5 tests** across 5 test classes (`@BeforeEach`, `@DisplayName`, `@RepeatedTest`, `assertAll`, `assertThrows`, `@TempDir`).
+5. **Bonus Verification Mention (15 sec)**: Briefly mention the **JUnit 5 tests** across 5 test classes (`@BeforeEach`, `@DisplayName`, `@RepeatedTest`, `assertAll`, `assertThrows`, `@TempDir`).
 
 ### 7. Q&A + Individual Roles (2 minutes)
 Each team member states what they implemented in 1 sentence and answers at least one question.
@@ -99,4 +99,4 @@ Each team member states what they implemented in 1 sentence and answers at least
 4. **"Why don't you store `totalPrice` in `Booking` or `arrivalTime` / `availableSeatCount` in `Flight`?"**
    - Per Chapter 13 Slide 51 (*Clarity*), derived values must not be stored as redundant fields because they can go out of sync when base price, loyalty tier, departure time, or seat state changes.
 5. **"How did you test exception handling automatically?"**
-   - In `ExceptionHandlingTest.java`, JUnit 5's `assertThrows(ExpectedException.class, () -> ...)` verifies both the exact exception type thrown and its descriptive message.
+   - In `ExceptionHandlingTest.java`, JUnit 5's `assertThrows(ExpectedException.class, () -> ...)` verifies each expected exception type thrown, along with key exception getters and descriptive messages where checked.

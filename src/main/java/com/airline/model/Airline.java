@@ -3,6 +3,7 @@ package com.airline.model;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -30,7 +31,7 @@ public class Airline {
         if (airlineCode == null || airlineCode.isBlank()) {
             throw new IllegalArgumentException("Airline code cannot be null or blank.");
         }
-        this.airlineCode = airlineCode.trim().toUpperCase();
+        this.airlineCode = airlineCode.trim().toUpperCase(Locale.ROOT);
         this.flights = new ArrayList<>();
         setName(name);
         setCountry(country);
@@ -81,6 +82,11 @@ public class Airline {
     public void addFlight(Flight flight) {
         if (flight == null) {
             throw new IllegalArgumentException("Flight cannot be null.");
+        }
+        if (!this.equals(flight.getAirline())) {
+            throw new IllegalArgumentException(
+                    "Flight " + flight.getFlightNumber() + " belongs to airline "
+                            + flight.getAirline().getAirlineCode() + ", not " + airlineCode + ".");
         }
         if (findFlightByNumber(flight.getFlightNumber()) != null) {
             throw new IllegalArgumentException(
@@ -135,6 +141,6 @@ public class Airline {
 
     @Override
     public int hashCode() {
-        return Objects.hash(airlineCode.toUpperCase());
+        return Objects.hash(airlineCode.toUpperCase(Locale.ROOT));
     }
 }

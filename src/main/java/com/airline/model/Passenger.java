@@ -5,13 +5,16 @@ import com.airline.model.enums.LoyaltyTier;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 /**
  * Represents a passenger who can hold bookings across flights.
  */
 public class Passenger {
-    // ── Static Fields ─────────────────────────────────────────────────────
+    // ── Static Constants & Fields ─────────────────────────────────────────
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     private static int nextPassengerSeq = 1001;
 
     // ── Instance Data Fields ──────────────────────────────────────────────
@@ -50,7 +53,7 @@ public class Passenger {
         if (passengerId == null || passengerId.isBlank()) {
             throw new IllegalArgumentException("Passenger ID cannot be null or blank.");
         }
-        this.passengerId = passengerId.trim().toUpperCase();
+        this.passengerId = passengerId.trim().toUpperCase(Locale.ROOT);
         this.bookings = new ArrayList<>();
         setFullName(fullName);
         setPassportNumber(passportNumber);
@@ -85,7 +88,7 @@ public class Passenger {
     }
 
     public void setPassportNumber(String passportNumber) {
-        this.passportNumber = (passportNumber == null) ? "" : passportNumber.trim().toUpperCase();
+        this.passportNumber = (passportNumber == null) ? "" : passportNumber.trim().toUpperCase(Locale.ROOT);
     }
 
     public String getEmail() {
@@ -93,10 +96,14 @@ public class Passenger {
     }
 
     public void setEmail(String email) {
-        if (email == null || email.isBlank() || !email.contains("@") || !email.contains(".")) {
-            throw new IllegalArgumentException("A valid email address containing '@' and '.' is required.");
+        if (email == null) {
+            throw new IllegalArgumentException("A valid email address (user@domain.tld) is required.");
         }
-        this.email = email.trim().toLowerCase();
+        String trimmed = email.trim();
+        if (!Passenger.EMAIL_PATTERN.matcher(trimmed).matches()) {
+            throw new IllegalArgumentException("A valid email address (user@domain.tld) is required.");
+        }
+        this.email = trimmed.toLowerCase(Locale.ROOT);
     }
 
     public String getPhone() {
@@ -135,6 +142,11 @@ public class Passenger {
         if (booking == null) {
             throw new IllegalArgumentException("Booking cannot be null.");
         }
+        if (!this.equals(booking.getPassenger())) {
+            throw new IllegalArgumentException(
+                    "Booking " + booking.getBookingId() + " belongs to passenger "
+                            + booking.getPassenger().getPassengerId() + ", not " + passengerId + ".");
+        }
         if (!bookings.contains(booking)) {
             bookings.add(booking);
         }
@@ -142,7 +154,7 @@ public class Passenger {
 
     @Override
     public String toString() {
-        return String.format("%s (%s - %s)", fullName, passengerId, loyaltyTier.getDisplayName());
+        return String.format(Locale.US, "%s (%s - %s)", fullName, passengerId, loyaltyTier.getDisplayName());
     }
 
     @Override
@@ -158,6 +170,6 @@ public class Passenger {
 
     @Override
     public int hashCode() {
-        return Objects.hash(passengerId.toUpperCase());
+        return Objects.hash(passengerId.toUpperCase(Locale.ROOT));
     }
 }
