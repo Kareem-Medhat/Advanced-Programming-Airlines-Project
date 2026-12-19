@@ -6,7 +6,9 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -47,18 +49,26 @@ public class ManageBookingsView extends VBox {
 
         Button cancelBtn = new Button("Cancel Booking");
         cancelBtn.getStyleClass().add("secondary-btn");
+        cancelBtn.disableProperty().bind(bookingsTable.getSelectionModel().selectedItemProperty().isNull());
         cancelBtn.setOnAction(e -> {
             Booking selected = bookingsTable.getSelectionModel().getSelectedItem();
             if (selected == null) {
-                mainController.showWarningAlert("No Selection", "Select a Booking",
-                        "Please select a booking from the table to cancel.");
                 return;
             }
-            mainController.getBookingController().cancelBooking(selected.getBookingId());
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+            confirm.setTitle("Confirm Cancellation");
+            confirm.setHeaderText("Cancel booking " + selected.getBookingId() + "?");
+            confirm.setContentText("Passenger " + selected.getPassenger().getFullName()
+                    + " will lose seat " + selected.getSeat().getSeatNumber()
+                    + " on flight " + selected.getFlight().getFlightNumber() + ".");
+            if (confirm.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+                mainController.getBookingController().cancelBooking(selected.getBookingId());
+            }
         });
 
         Button refundBtn = new Button("Process Refund (Refundable)");
         refundBtn.getStyleClass().add("primary-btn");
+        refundBtn.disableProperty().bind(bookingsTable.getSelectionModel().selectedItemProperty().isNull());
         refundBtn.setOnAction(e -> {
             Booking selected = bookingsTable.getSelectionModel().getSelectedItem();
             mainController.getBookingController().refundBooking(selected);
@@ -67,8 +77,8 @@ public class ManageBookingsView extends VBox {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Button exportBtn = new Button("Export Bookings CSV");
-        exportBtn.getStyleClass().add("accent-btn");
+        Button exportBtn = new Button("Export CSV Reports");
+        exportBtn.getStyleClass().add("secondary-btn");
         exportBtn.setOnAction(e -> mainController.getFlightController().exportDataToCsv());
 
         actionBar.getChildren().addAll(cancelBtn, refundBtn, spacer, exportBtn);
@@ -99,6 +109,9 @@ public class ManageBookingsView extends VBox {
 
     private void configureTable() {
         bookingsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        Label placeholder = new Label("No bookings recorded yet. Book a seat from the Book Seat view.");
+        placeholder.getStyleClass().add("empty-placeholder");
+        bookingsTable.setPlaceholder(placeholder);
 
         TableColumn<Booking, String> idCol = new TableColumn<>("Booking ID");
         idCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(d.getValue().getBookingId()));
@@ -119,7 +132,8 @@ public class ManageBookingsView extends VBox {
         classCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(d.getValue().getSeat().getSeatClass().getDisplayName()));
 
         TableColumn<Booking, String> priceCol = new TableColumn<>("Total ($)");
-        priceCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(String.format("%.2f", d.getValue().calculatePrice())));
+        priceCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(String.format(java.util.Locale.US, "%.2f", d.getValue().calculatePrice())));
+        priceCol.getStyleClass().add("num-col");
 
         TableColumn<Booking, String> eligibleCol = new TableColumn<>("Refundable?");
         eligibleCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(d.getValue().isRefundEligible() ? "Yes" : "No"));

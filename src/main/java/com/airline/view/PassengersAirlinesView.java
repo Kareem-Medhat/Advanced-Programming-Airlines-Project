@@ -90,7 +90,7 @@ public class PassengersAirlinesView extends VBox {
 
         Button registerBtn = new Button("Register Passenger");
         registerBtn.getStyleClass().add("primary-btn");
-        registerBtn.setOnAction(e -> {
+        Runnable submitPassenger = () -> {
             boolean ok = mainController.getPassengerAirlineController().registerPassenger(
                     nameField.getText(), passportField.getText(),
                     emailField.getText(), phoneField.getText(), tierCombo.getValue());
@@ -101,7 +101,12 @@ public class PassengersAirlinesView extends VBox {
                 phoneField.clear();
                 tierCombo.setValue(LoyaltyTier.STANDARD);
             }
-        });
+        };
+        registerBtn.setOnAction(e -> submitPassenger.run());
+        nameField.setOnAction(e -> submitPassenger.run());
+        passportField.setOnAction(e -> submitPassenger.run());
+        emailField.setOnAction(e -> submitPassenger.run());
+        phoneField.setOnAction(e -> submitPassenger.run());
 
         grid.add(new Label("Full Name:"), 0, 0);
         grid.add(nameField, 1, 0);
@@ -129,6 +134,10 @@ public class PassengersAirlinesView extends VBox {
         historyCard.setPrefWidth(340);
         Label histTitle = new Label("Selected Passenger Bookings");
         histTitle.getStyleClass().add("card-title");
+        Label histPlaceholder = new Label("Select a passenger to view their booking history.");
+        histPlaceholder.getStyleClass().add("empty-placeholder");
+        histPlaceholder.setWrapText(true);
+        passengerBookingsList.setPlaceholder(histPlaceholder);
         VBox.setVgrow(passengerBookingsList, Priority.ALWAYS);
         historyCard.getChildren().addAll(histTitle, passengerBookingsList);
 
@@ -159,7 +168,7 @@ public class PassengersAirlinesView extends VBox {
 
         Button addBtn = new Button("Add Airline");
         addBtn.getStyleClass().add("primary-btn");
-        addBtn.setOnAction(e -> {
+        Runnable submitAirline = () -> {
             boolean ok = mainController.getPassengerAirlineController().registerAirline(
                     codeField.getText(), nameField.getText(), countryField.getText());
             if (ok) {
@@ -167,7 +176,11 @@ public class PassengersAirlinesView extends VBox {
                 nameField.clear();
                 countryField.clear();
             }
-        });
+        };
+        addBtn.setOnAction(e -> submitAirline.run());
+        codeField.setOnAction(e -> submitAirline.run());
+        nameField.setOnAction(e -> submitAirline.run());
+        countryField.setOnAction(e -> submitAirline.run());
 
         formCard.getChildren().addAll(
                 new Label("Code:"), codeField,
@@ -185,6 +198,9 @@ public class PassengersAirlinesView extends VBox {
 
     private void configurePassengerTable() {
         passengerTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        Label placeholder = new Label("No passengers registered yet.");
+        placeholder.getStyleClass().add("empty-placeholder");
+        passengerTable.setPlaceholder(placeholder);
 
         TableColumn<Passenger, String> idCol = new TableColumn<>("ID");
         idCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(d.getValue().getPassengerId()));
@@ -204,12 +220,16 @@ public class PassengersAirlinesView extends VBox {
 
         TableColumn<Passenger, Integer> countCol = new TableColumn<>("Bookings");
         countCol.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getBookings().size()));
+        countCol.getStyleClass().add("num-col");
 
         passengerTable.getColumns().addAll(java.util.List.of(idCol, nameCol, passCol, emailCol, tierCol, countCol));
     }
 
     private void configureAirlineTable() {
         airlineTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        Label placeholder = new Label("No airlines registered yet.");
+        placeholder.getStyleClass().add("empty-placeholder");
+        airlineTable.setPlaceholder(placeholder);
 
         TableColumn<Airline, String> codeCol = new TableColumn<>("Code");
         codeCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(d.getValue().getAirlineCode()));
@@ -222,6 +242,7 @@ public class PassengersAirlinesView extends VBox {
 
         TableColumn<Airline, Integer> countCol = new TableColumn<>("Flights");
         countCol.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getFlightCount()));
+        countCol.getStyleClass().add("num-col");
 
         airlineTable.getColumns().addAll(java.util.List.of(codeCol, nameCol, countryCol, countCol));
     }

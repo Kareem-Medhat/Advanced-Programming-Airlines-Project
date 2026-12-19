@@ -41,23 +41,23 @@ public class DashboardView extends VBox {
 
         // KPI Cards (bound to MainController properties)
         HBox kpiRow = new HBox(14);
-        VBox airlinesCard = createKpiCard("AIRLINES", "#0F2942");
+        VBox airlinesCard = createKpiCard("AIRLINES", "kpi-navy");
         Label airlinesValue = (Label) airlinesCard.getChildren().get(1);
         airlinesValue.textProperty().bind(mainController.totalAirlinesProperty().asString());
 
-        VBox flightsCard = createKpiCard("FLIGHTS", "#1E88E5");
+        VBox flightsCard = createKpiCard("FLIGHTS", "kpi-blue");
         Label flightsValue = (Label) flightsCard.getChildren().get(1);
         flightsValue.textProperty().bind(mainController.totalFlightsProperty().asString());
 
-        VBox passengersCard = createKpiCard("PASSENGERS", "#00897B");
+        VBox passengersCard = createKpiCard("PASSENGERS", "kpi-teal");
         Label passengersValue = (Label) passengersCard.getChildren().get(1);
         passengersValue.textProperty().bind(mainController.totalPassengersProperty().asString());
 
-        VBox bookingsCard = createKpiCard("ACTIVE BOOKINGS", "#FB8C00");
+        VBox bookingsCard = createKpiCard("ACTIVE BOOKINGS", "kpi-amber");
         Label bookingsValue = (Label) bookingsCard.getChildren().get(1);
         bookingsValue.textProperty().bind(mainController.activeBookingsProperty().asString());
 
-        VBox revenueCard = createKpiCard("CONFIRMED REVENUE", "#2E7D32");
+        VBox revenueCard = createKpiCard("CONFIRMED REVENUE", "kpi-green");
         Label revenueValue = (Label) revenueCard.getChildren().get(1);
         revenueValue.textProperty().bind(mainController.confirmedRevenueTextProperty());
 
@@ -101,10 +101,9 @@ public class DashboardView extends VBox {
         refresh();
     }
 
-    private VBox createKpiCard(String labelText, String accentColor) {
+    private VBox createKpiCard(String labelText, String accentStyleClass) {
         VBox card = new VBox(6);
-        card.getStyleClass().add("kpi-card");
-        card.setStyle("-fx-border-color: " + accentColor + " #E2E8F0 #E2E8F0 #E2E8F0; -fx-border-width: 4 1 1 1;");
+        card.getStyleClass().addAll("kpi-card", accentStyleClass);
 
         Label lbl = new Label(labelText);
         lbl.getStyleClass().add("kpi-label");
@@ -118,6 +117,9 @@ public class DashboardView extends VBox {
 
     private void configureAirlineTable() {
         airlineTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        Label placeholder = new Label("No partner airlines registered yet.");
+        placeholder.getStyleClass().add("empty-placeholder");
+        airlineTable.setPlaceholder(placeholder);
 
         TableColumn<Airline, String> codeCol = new TableColumn<>("Code");
         codeCol.setCellValueFactory(data -> new ReadOnlyStringWrapper(data.getValue().getAirlineCode()));
@@ -130,6 +132,7 @@ public class DashboardView extends VBox {
 
         TableColumn<Airline, Integer> countCol = new TableColumn<>("Scheduled Flights");
         countCol.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getFlightCount()));
+        countCol.getStyleClass().add("num-col");
 
         airlineTable.getColumns().addAll(java.util.List.of(codeCol, nameCol, countryCol, countCol));
     }

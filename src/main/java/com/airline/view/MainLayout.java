@@ -6,6 +6,10 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -48,7 +52,28 @@ public class MainLayout extends BorderPane {
         setLeft(buildSidebar());
         setBottom(buildStatusBar());
 
+        registerKeyboardShortcuts();
         showView("Dashboard");
+    }
+
+    private void registerKeyboardShortcuts() {
+        sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene == null) {
+                return;
+            }
+            KeyCode[] keys = {KeyCode.DIGIT1, KeyCode.DIGIT2, KeyCode.DIGIT3, KeyCode.DIGIT4, KeyCode.DIGIT5};
+            int index = 0;
+            for (String viewName : views.keySet()) {
+                if (index >= keys.length) {
+                    break;
+                }
+                final String target = viewName;
+                newScene.getAccelerators().put(
+                        new KeyCodeCombination(keys[index], KeyCombination.SHORTCUT_DOWN),
+                        () -> showView(target));
+                index++;
+            }
+        });
     }
 
     public void showView(String name) {
@@ -105,14 +130,17 @@ public class MainLayout extends BorderPane {
         sectionLabel.getStyleClass().add("sidebar-section-label");
         sidebar.getChildren().add(sectionLabel);
 
+        int shortcutNum = 1;
         for (String viewName : views.keySet()) {
             Button btn = new Button(viewName);
             btn.getStyleClass().add("nav-button");
             btn.setMaxWidth(Double.MAX_VALUE);
             btn.setAlignment(Pos.CENTER_LEFT);
+            btn.setTooltip(new Tooltip("Switch to " + viewName + " (Ctrl+" + shortcutNum + ")"));
             btn.setOnAction(e -> showView(viewName));
             navButtons.put(viewName, btn);
             sidebar.getChildren().add(btn);
+            shortcutNum++;
         }
 
         Region spacer = new Region();

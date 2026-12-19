@@ -47,6 +47,8 @@ public class FlightsView extends VBox {
     private final TextField destFilterField;
     private final ComboBox<String> typeFilterCombo;
     private final TextArea inspectorArea;
+    private final Label flightCountLabel;
+    private final List<Button> sortButtons;
 
     public FlightsView(MainController mainController) {
         this.mainController = mainController;
@@ -55,6 +57,8 @@ public class FlightsView extends VBox {
         this.destFilterField = new TextField();
         this.typeFilterCombo = new ComboBox<>();
         this.inspectorArea = new TextArea();
+        this.flightCountLabel = new Label();
+        this.sortButtons = new java.util.ArrayList<>();
 
         setSpacing(14);
         setPadding(new Insets(22));
@@ -73,11 +77,14 @@ public class FlightsView extends VBox {
 
         originFilterField.setPromptText("Origin (e.g. CAI)");
         originFilterField.setPrefWidth(130);
+        originFilterField.setOnAction(e -> applyFilter());
         destFilterField.setPromptText("Destination (e.g. DXB)");
         destFilterField.setPrefWidth(150);
+        destFilterField.setOnAction(e -> applyFilter());
 
         typeFilterCombo.getItems().addAll("All", "Domestic", "International", "Charter");
         typeFilterCombo.setValue("All");
+        typeFilterCombo.setOnAction(e -> applyFilter());
 
         Button searchBtn = new Button("Filter");
         searchBtn.getStyleClass().add("secondary-btn");
@@ -117,6 +124,7 @@ public class FlightsView extends VBox {
                     flightsTable.getItems(), null,
                     "using genericSort(Flight[]) -> Arrays.sort (by total price)");
             flightsTable.setItems(FXCollections.observableArrayList(sorted));
+            setActiveSortButton(genericSortBtn);
         });
 
         Button sortDepartureBtn = new Button("Sort by Departure");
@@ -127,6 +135,7 @@ public class FlightsView extends VBox {
                     Comparator.comparing(Flight::getDepartureTime),
                     "by departure time using Comparator");
             flightsTable.setItems(FXCollections.observableArrayList(sorted));
+            setActiveSortButton(sortDepartureBtn);
         });
 
         Button sortSeatsBtn = new Button("Sort by Available Seats");
@@ -137,9 +146,16 @@ public class FlightsView extends VBox {
                     Comparator.comparingInt(Flight::getAvailableSeatCount).reversed(),
                     "by available seats (highest first)");
             flightsTable.setItems(FXCollections.observableArrayList(sorted));
+            setActiveSortButton(sortSeatsBtn);
         });
 
-        sortBar.getChildren().addAll(genericSortBtn, sortDepartureBtn, sortSeatsBtn);
+        sortButtons.addAll(List.of(genericSortBtn, sortDepartureBtn, sortSeatsBtn));
+
+        Region sortSpacer = new Region();
+        HBox.setHgrow(sortSpacer, Priority.ALWAYS);
+        flightCountLabel.getStyleClass().add("filter-count-label");
+
+        sortBar.getChildren().addAll(genericSortBtn, sortDepartureBtn, sortSeatsBtn, sortSpacer, flightCountLabel);
 
         // Table
         configureFlightsTable();
@@ -168,6 +184,9 @@ public class FlightsView extends VBox {
 
     private void configureFlightsTable() {
         flightsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        Label placeholder = new Label("No flights match the current filter. Clear filters or click + Add Flight.");
+        placeholder.getStyleClass().add("empty-placeholder");
+        flightsTable.setPlaceholder(placeholder);
 
         TableColumn<Flight, String> numCol = new TableColumn<>("Flight #");
         numCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(d.getValue().getFlightNumber()));
@@ -186,19 +205,24 @@ public class FlightsView extends VBox {
 
         TableColumn<Flight, String> baseCol = new TableColumn<>("Base ($)");
         baseCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(String.format(Locale.US, "%.2f", d.getValue().getBasePrice())));
+        baseCol.getStyleClass().add("num-col");
 
         TableColumn<Flight, String> taxCol = new TableColumn<>("Taxes/Fees ($)");
         taxCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(String.format(Locale.US, "%.2f", d.getValue().calculateTaxesAndFees())));
+        taxCol.getStyleClass().add("num-col");
 
         TableColumn<Flight, String> totalCol = new TableColumn<>("Total Fare ($)");
         totalCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(String.format(Locale.US, "%.2f", d.getValue().calculatePrice())));
+        totalCol.getStyleClass().add("num-col");
 
         TableColumn<Flight, Integer> bagCol = new TableColumn<>("Bag (kg)");
         bagCol.setCellValueFactory(d -> new ReadOnlyObjectWrapper<>(d.getValue().getBaggageAllowanceKg()));
+        bagCol.getStyleClass().add("num-col");
 
         TableColumn<Flight, String> seatsCol = new TableColumn<>("Seats Avail.");
         seatsCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(
                 d.getValue().getAvailableSeatCount() + " / " + d.getValue().getTotalSeatCount()));
+        seatsCol.getStyleClass().add("num-col");
 
         TableColumn<Flight, String> refCol = new TableColumn<>("Refundable");
         refCol.setCellValueFactory(d -> new ReadOnlyStringWrapper(d.getValue() instanceof Refundable ? "Yes" : "No"));
@@ -214,7 +238,23 @@ public class FlightsView extends VBox {
                 null,
                 typeFilterCombo.getValue());
         flightsTable.setItems(FXCollections.observableArrayList(matches));
+        setActiveSortButton(null);
+        updateFlightCount(matches.size());
         mainController.setStatusMessage("Filter applied: showing " + matches.size() + " matching flight(s).");
+    }
+
+    private void setActiveSortButton(Button active) {
+        for (Button btn : sortButtons) {
+            btn.getStyleClass().remove("sort-btn-active");
+            if (btn == active) {
+                btn.getStyleClass().add("sort-btn-active");
+            }
+        }
+    }
+
+    private void updateFlightCount(int shown) {
+        int total = mainController.getFlightController().getAllFlights().size();
+        flightCountLabel.setText("Showing " + shown + " of " + total + " flights");
     }
 
     private void updateInspector(Flight flight) {
@@ -361,6 +401,7 @@ public class FlightsView extends VBox {
         buttons.setAlignment(Pos.CENTER_RIGHT);
         Button cancelBtn = new Button("Cancel");
         cancelBtn.getStyleClass().add("secondary-btn");
+        cancelBtn.setCancelButton(true);
         cancelBtn.setOnAction(e -> dialog.close());
         Button saveBtn = new Button("Create Flight");
         saveBtn.getStyleClass().add("primary-btn");
@@ -411,6 +452,9 @@ public class FlightsView extends VBox {
     }
 
     private void refresh() {
-        flightsTable.setItems(FXCollections.observableArrayList(mainController.getFlightController().getAllFlights()));
+        List<Flight> all = mainController.getFlightController().getAllFlights();
+        flightsTable.setItems(FXCollections.observableArrayList(all));
+        setActiveSortButton(null);
+        updateFlightCount(all.size());
     }
 }

@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T14:18:00+02:00",
+  "title": "Design System: SkyLine — Airline Reservation System",
+  "extensions": {
+    "colorMeta": {
+      "aviation-navy": {
+        "role": "primary",
+        "displayName": "Aviation Navy",
+        "canonical": "#0F2942",
+        "tonalRamp": ["#071421", "#0B1F33", "#0F2942", "#164066", "#2B5B84", "#5582A8", "#94B5D1", "#E6EFF7"]
+      },
+      "sky-blue": {
+        "role": "primary",
+        "displayName": "Sky Blue",
+        "canonical": "#1E88E5",
+        "tonalRamp": ["#0A2D4F", "#0D47A1", "#1565C0", "#1E88E5", "#42A5F5", "#64B5F6", "#BBDEFB", "#E3F2FD"]
+      },
+      "runway-teal": {
+        "role": "secondary",
+        "displayName": "Runway Teal",
+        "canonical": "#00897B",
+        "tonalRamp": ["#002B26", "#004D40", "#00695C", "#00897B", "#26A69A", "#4DB6AC", "#B2DFDB", "#E0F2F1"]
+      },
+      "cabin-canvas": {
+        "role": "neutral",
+        "displayName": "Cabin Canvas",
+        "canonical": "#F4F7FA",
+        "tonalRamp": ["#102A43", "#243B53", "#334E68", "#486581", "#627D98", "#BCCCDC", "#DCE3EB", "#F4F7FA"]
+      },
+      "crimson-alert-ink": {
+        "role": "semantic",
+        "displayName": "Crimson Alert",
+        "canonical": "#C62828",
+        "tonalRamp": ["#4A0D0D", "#7F1515", "#B71C1C", "#C62828", "#E53935", "#EF9A9A", "#FFCDD2", "#FFF5F5"]
+      }
+    },
+    "typographyMeta": {
+      "view-title": { "displayName": "View Title", "purpose": "Top heading of each operational view." },
+      "header-title": { "displayName": "Header Title", "purpose": "Global brand title in the top navigation bar." },
+      "kpi-value": { "displayName": "KPI Value", "purpose": "Live-bound numeric metrics inside dashboard KPI cards." },
+      "card-title": { "displayName": "Card Title", "purpose": "Titles for tables, forms, cabin map, and inspector panels." },
+      "body": { "displayName": "Body", "purpose": "Default UI controls, table cells, and navigation labels." },
+      "subtitle": { "displayName": "Subtitle", "purpose": "Contextual view description under view titles." },
+      "label-small": { "displayName": "Micro Label", "purpose": "Uppercase section labels, KPI captions, and seat headers." },
+      "inspector-mono": { "displayName": "Inspector Monospace", "purpose": "Structured Priceable, Refundable, and polymorphism readouts." }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      { "name": "min-window", "value": "1024px" },
+      { "name": "default-window", "value": "1240px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action per toolbar or form (Sort, Confirm Booking, Process Refund, Register).",
+      "html": "<button class=\"ds-btn-primary\">Confirm Booking</button>",
+      "css": ".ds-btn-primary { background: #1E88E5; color: #FFFFFF; font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; } .ds-btn-primary:hover { background: #1565C0; } .ds-btn-primary:focus-visible { outline: 2px solid #0F2942; outline-offset: 2px; }"
+    },
+    {
+      "name": "Accent Button",
+      "kind": "button",
+      "refersTo": "button-accent",
+      "description": "Creation and booking entry CTA (+ Add Flight, Book a Seat, Export CSV).",
+      "html": "<button class=\"ds-btn-accent\">+ Add Flight</button>",
+      "css": ".ds-btn-accent { background: #00897B; color: #FFFFFF; font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; } .ds-btn-accent:hover { background: #00695C; } .ds-btn-accent:focus-visible { outline: 2px solid #0F2942; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting filter, sort, and cancel actions.",
+      "html": "<button class=\"ds-btn-secondary\">Sort by Departure</button>",
+      "css": ".ds-btn-secondary { background: #FFFFFF; color: #102A43; font-family: system-ui, sans-serif; font-size: 13px; padding: 7px 14px; border: 1px solid #BCCCDC; border-radius: 6px; cursor: pointer; } .ds-btn-secondary:hover { background: #F0F4F8; } .ds-btn-secondary:focus-visible { outline: 2px solid #1E88E5; outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Outline Button",
+      "kind": "button",
+      "refersTo": "button-danger-outline",
+      "description": "Destructive or deliberate exception-trigger controls.",
+      "html": "<button class=\"ds-btn-danger\">Test SeatAlreadyBookedException</button>",
+      "css": ".ds-btn-danger { background: #FFF5F5; color: #C62828; font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; padding: 7px 14px; border: 1px solid #EF9A9A; border-radius: 6px; cursor: pointer; } .ds-btn-danger:hover { background: #FFEBEE; } .ds-btn-danger:focus-visible { outline: 2px solid #C62828; outline-offset: 2px; }"
+    },
+    {
+      "name": "KPI Card",
+      "kind": "card",
+      "refersTo": "kpi-card",
+      "description": "Live-bound operational metric tile with color-coded 4px top accent.",
+      "html": "<div class=\"ds-kpi\"><div class=\"ds-kpi-label\">CONFIRMED REVENUE</div><div class=\"ds-kpi-value\">$1,840.00</div></div>",
+      "css": ".ds-kpi { background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 4px solid #2E7D32; border-radius: 8px; padding: 14px 16px; font-family: system-ui, sans-serif; } .ds-kpi-label { font-size: 10.5px; font-weight: 700; color: #627D98; } .ds-kpi-value { font-size: 24px; font-weight: 700; color: #0F2942; margin-top: 6px; }"
+    },
+    {
+      "name": "Sidebar Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Full-width sidebar view switcher with active Sky Blue pill.",
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-nav-btn ds-nav-active\">Dashboard</button><button class=\"ds-nav-btn\">Flights &amp; Sort</button></nav>",
+      "css": ".ds-nav { background: #102A43; padding: 12px; display: flex; flex-direction: column; gap: 6px; width: 200px; } .ds-nav-btn { text-align: left; background: transparent; color: #D9E2EC; font-family: system-ui, sans-serif; font-size: 13px; padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer; } .ds-nav-btn:hover { background: #1C3D5A; color: #FFFFFF; } .ds-nav-active { background: #1E88E5; color: #FFFFFF; font-weight: 700; }"
+    },
+    {
+      "name": "Cabin Seat Button",
+      "kind": "custom",
+      "refersTo": "button-primary",
+      "description": "Interactive 76x42px seat map tile encoding cabin class and booking state.",
+      "html": "<div class=\"ds-seats\"><button class=\"ds-seat ds-first\">1A</button><button class=\"ds-seat ds-selected\">2B</button><button class=\"ds-seat ds-booked\">3C</button></div>",
+      "css": ".ds-seats { display: flex; gap: 10px; } .ds-seat { width: 76px; height: 42px; font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700; border-radius: 6px; border: 1px solid; cursor: pointer; } .ds-first { background: #FFF3E0; border-color: #FB8C00; color: #E65100; } .ds-selected { background: #1565C0; border-color: #0D47A1; color: #FFFFFF; } .ds-booked { background: #FFCDD2; border-color: #E53935; color: #B71C1C; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Flight Dispatch Desk",
+    "overview": "SkyLine is designed as an operational flight dispatch desk: calm, structured, and immediately legible under classroom projection or live demonstration. A deep aviation-navy shell (header and sidebar) anchors navigation and system identity, while a cool slate workspace (#F4F7FA) hosts crisp white instrument cards (#FFFFFF) bordered by fine hairlines (#DCE3EB). Every data surface—KPI metrics, flight schedules, cabin seat map, and polymorphism inspectors—reads like a calibrated panel rather than a marketing page.\n\nThe visual language avoids ornamental gradients, soft drop-shadow bloat, and decorative badges. Color is reserved strictly for interactive affordance (Sky Blue primary actions, Runway Teal secondary creation/booking actions) and semantic state (cabin class tiers, booked/occupied danger, and KPI accent bars).",
+    "keyCharacteristics": [
+      "Dark aviation-navy command frame (#0F2942–#102A43) paired with high-contrast light operational workspace (#F4F7FA / #FFFFFF).",
+      "Flat, hairline-bordered cards (1px #DCE3EB) with tonal contrast instead of heavy drop shadows.",
+      "Dedicated monospace inspector surfaces (#F8FAFC) for transparent Priceable, Refundable, and runtime subclass readouts.",
+      "Color-coded yet clearly labeled cabin seat grid (First, Business, Economy, Selected, Booked)."
+    ],
+    "rules": [
+      {
+        "name": "The Signal-Only Color Rule",
+        "body": "Never apply saturated hues to decorative containers; reserve Sky Blue, Runway Teal, Amber, Emerald, and Crimson strictly for interactive controls, active navigation, KPI top accents, and cabin/booking states.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark Frame, Bright Deck Rule",
+        "body": "Keep navigation and global chrome in Aviation/Cockpit Navy (#0F2942–#102A43) and all working data surfaces in Cabin Canvas (#F4F7FA) and Surface White (#FFFFFF) so the eye lands immediately on operational tables and the seat map.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hairline Over Shadow Rule",
+        "body": "Separate cards and toolbars using 1px #DCE3EB borders against #F4F7FA rather than blurred drop shadows, preserving crisp edges on low-DPI classroom projectors.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use Sky Blue (#1E88E5) for the single primary action per toolbar or form and Secondary (#FFFFFF / #BCCCDC) for supporting actions.",
+      "Do keep every view inside the 22px outer padding and 14px–18px vertical rhythm of .view-container.",
+      "Do update MainController.statusMessageProperty() on every user action and caught exception so the bottom status bar stays authoritative.",
+      "Do preserve visible OOP/rubric signifiers (Arrays.sort, Priceable, Refundable, exception triggers) in labels and inspectors."
+    ],
+    "donts": [
+      "Don't introduce heavy drop shadows or multi-color gradients inside workspace cards; keep cards flat (#FFFFFF + 1px #DCE3EB).",
+      "Don't rely on color alone to distinguish seat states or refund eligibility—pair hues with clear text/indicators and visible focus outlines.",
+      "Don't add background threads or derived model fields to drive UI updates; keep updates synchronous via MainController.refreshAllViews() and JavaFX property binding."
+    ]
+  }
+}

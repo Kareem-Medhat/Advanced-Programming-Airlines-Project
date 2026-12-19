@@ -14,6 +14,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -32,6 +33,7 @@ public class BookingView extends VBox {
     private final ComboBox<Passenger> passengerCombo;
     private final GridPane seatMapGrid;
     private final TextArea summaryArea;
+    private final Label passportWarningLabel;
     private final Button confirmBtn;
 
     private Seat selectedSeat;
@@ -43,7 +45,8 @@ public class BookingView extends VBox {
         this.passengerCombo = new ComboBox<>();
         this.seatMapGrid = new GridPane();
         this.summaryArea = new TextArea();
-        this.confirmBtn = new Button("Confirm Booking");
+        this.passportWarningLabel = new Label("Passport required for International flights — booking will raise InvalidBookingException.");
+        this.confirmBtn = new Button("Select a Seat to Confirm");
 
         setSpacing(14);
         setPadding(new Insets(22));
@@ -124,8 +127,15 @@ public class BookingView extends VBox {
         summaryArea.getStyleClass().add("inspector-area");
         VBox.setVgrow(summaryArea, Priority.ALWAYS);
 
+        passportWarningLabel.getStyleClass().add("warning-banner");
+        passportWarningLabel.setWrapText(true);
+        passportWarningLabel.setMaxWidth(Double.MAX_VALUE);
+        passportWarningLabel.setVisible(false);
+        passportWarningLabel.setManaged(false);
+
         confirmBtn.getStyleClass().add("primary-btn");
         confirmBtn.setMaxWidth(Double.MAX_VALUE);
+        confirmBtn.setDisable(true);
         confirmBtn.setOnAction(e -> handleConfirmBooking());
 
         Button triggerDoubleBookBtn = new Button("Test SeatAlreadyBookedException");
@@ -133,7 +143,7 @@ public class BookingView extends VBox {
         triggerDoubleBookBtn.setMaxWidth(Double.MAX_VALUE);
         triggerDoubleBookBtn.setOnAction(e -> handleTestOccupiedSeat());
 
-        summaryCard.getChildren().addAll(summaryTitle, summaryArea, confirmBtn, triggerDoubleBookBtn);
+        summaryCard.getChildren().addAll(summaryTitle, passportWarningLabel, summaryArea, confirmBtn, triggerDoubleBookBtn);
 
         splitPane.getChildren().addAll(mapCard, summaryCard);
         getChildren().addAll(heading, subtitle, selectors, splitPane);
@@ -201,9 +211,27 @@ public class BookingView extends VBox {
     }
 
     private Button createSeatButton(Flight flight, Seat seat) {
-        Button btn = new Button(seat.getSeatNumber());
-        btn.setPrefSize(76, 42);
+        String label = seat.getSeatNumber();
+        String position = seat.isWindowSeat() ? "Window" : "Aisle";
+        String tooltipText;
+
+        if (seat.isBooked()) {
+            label = seat.getSeatNumber() + " ×";
+            tooltipText = String.format(Locale.US, "Seat %s (%s, %s) — Booked%nClick to demonstrate SeatAlreadyBookedException.",
+                    seat.getSeatNumber(), seat.getSeatClass().getDisplayName(), position);
+        } else if (selectedSeat != null && selectedSeat.equals(seat)) {
+            label = seat.getSeatNumber() + " ✓";
+            tooltipText = String.format(Locale.US, "Seat %s (%s, %s) — Selected (+$%.2f)",
+                    seat.getSeatNumber(), seat.getSeatClass().getDisplayName(), position, seat.calculatePrice());
+        } else {
+            tooltipText = String.format(Locale.US, "Seat %s (%s, %s) — Available (+$%.2f)%nClick to select.",
+                    seat.getSeatNumber(), seat.getSeatClass().getDisplayName(), position, seat.calculatePrice());
+        }
+
+        Button btn = new Button(label);
+        btn.setPrefSize(82, 42);
         btn.getStyleClass().add("seat-btn");
+        btn.setTooltip(new Tooltip(tooltipText));
 
         if (seat.isBooked()) {
             btn.getStyleClass().add("seat-booked");
@@ -245,7 +273,14 @@ public class BookingView extends VBox {
     private void updateFarePreview() {
         Flight flight = flightCombo.getValue();
         Passenger passenger = passengerCombo.getValue();
+        boolean missingPassport = flight instanceof InternationalFlight
+                && passenger != null && !passenger.hasPassport();
+        passportWarningLabel.setVisible(missingPassport);
+        passportWarningLabel.setManaged(missingPassport);
+
         if (flight == null || passenger == null) {
+            confirmBtn.setDisable(true);
+            confirmBtn.setText("Select a Seat to Confirm");
             summaryArea.setText("Select a flight and passenger to preview fare details.");
             return;
         }
@@ -253,6 +288,8 @@ public class BookingView extends VBox {
                 ? passenger.getPassportNumber()
                 : (flight instanceof InternationalFlight ? "MISSING (Required for International!)" : "NOT ON FILE");
         if (selectedSeat == null) {
+            confirmBtn.setDisable(true);
+            confirmBtn.setText("Select a Seat to Confirm");
             summaryArea.setText(String.format(Locale.US,
                     "Flight: %s (%s)%n" +
                     "Route: %s → %s%n" +
@@ -275,6 +312,9 @@ public class BookingView extends VBox {
         double subtotal = flightFare + seatFee;
         double discount = subtotal * passenger.getDiscountRate();
         double total = subtotal - discount;
+
+        confirmBtn.setDisable(false);
+        confirmBtn.setText("Confirm Booking (Seat " + selectedSeat.getSeatNumber() + ")");
 
         summaryArea.setText(String.format(Locale.US,
                 "Flight: %s (%s)%n" +
